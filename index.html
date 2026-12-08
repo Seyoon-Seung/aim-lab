@@ -3,149 +3,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#0b0d14">
 <meta name="description" content="AIM LAB — 시각 반응 속도, 플릭 에임, 트래킹 능력을 측정하는 에임 & 반응 속도 테스트">
 <title>AIM LAB — 에임 & 반응 속도 테스트</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --bg:#0a0a0f; --surface:#111118; --surface2:#1a1a24; --border:#2a2a38;
-  --text:#e8e8f0; --muted:#7b7b92;
-  --green:#4fffb0; --red:#ff4f6b; --blue:#4fa8ff; --amber:#ffb84f;
+  /* ink ramp */
+  --bg:#0b0d14; --deep:#07080d; --card:#11141c; --raised:#1a1e28;
+  --line:rgba(238,240,245,.08); --line-strong:rgba(238,240,245,.16);
+  --text:#eef0f5; --text2:#a3a9b8; --muted:#8089a0;
+  --accent:#f2b84b; --on-accent:#1a1305;
+  --target:#ff5a5f; --good:#4cc38a; --bad:#e5484d;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sans:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-  --sans:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
-  --accent:var(--green);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{
-  background:radial-gradient(circle at 50% 0%,#1a1a24 0%,var(--bg) 70%) fixed;
-  color:var(--text);font-family:var(--sans);min-height:100vh;min-height:100dvh;
-  overflow-x:hidden;line-height:1.5;
+  background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,#reaction-box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2{text-wrap:balance}
 
 header{
   position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
-  padding:16px 24px;border-bottom:1px solid var(--border);
-  background:rgba(10,10,15,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  height:60px;padding:0 24px;background:var(--deep);border-bottom:1px solid var(--line);
 }
-.logo{font-family:var(--mono);font-weight:700;letter-spacing:.1em;color:var(--green);font-size:1.05rem}
+.logo{display:flex;align-items:center;gap:8px;font-size:1.0625rem;font-weight:600;letter-spacing:0}
+.logo svg{color:var(--accent)}
 .logo span{color:var(--muted);font-weight:400}
-.tagline{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.tagline{font-size:.8125rem;color:var(--muted)}
 
-main{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
 .hidden{display:none!important}
-.section-title{font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+.page-title{font-size:1.75rem;line-height:1.2;font-weight:500;margin-bottom:8px}
+.page-sub{color:var(--text2);margin-bottom:32px}
 
 /* mode cards */
-.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
 .mode-card{
-  text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;
-  padding:18px 16px;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
-  user-select:none;-webkit-user-select:none;
+  display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:20px;transition:background-color 160ms var(--ease),border-color 160ms var(--ease);user-select:none;-webkit-user-select:none;
 }
-.mode-card[data-mode=reaction]{--c:var(--green)}
-.mode-card[data-mode=flick]{--c:var(--red)}
-.mode-card[data-mode=tracking]{--c:var(--blue)}
-@media(hover:hover){.mode-card:hover{background:var(--surface2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}}
-.mode-card.active{border-color:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 15%,transparent);background:var(--surface2)}
-.mode-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:1.1rem;margin-bottom:10px;background:color-mix(in srgb,var(--c) 14%,transparent)}
-.mode-name{font-size:.9rem;font-weight:600;margin-bottom:2px}
-.mode-desc{font-size:.75rem;color:var(--muted)}
-.mode-best{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-.mode-best b{color:var(--c);font-weight:700}
+@media(hover:hover){.mode-card:hover{background:var(--raised)}}
+.mode-card.active{background:var(--raised);border-color:var(--line-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.mode-card.active .mode-icon{color:var(--accent)}
+.mode-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--text2);margin-bottom:16px;transition:color 160ms var(--ease)}
+.mode-name{font-size:1rem;font-weight:500;margin-bottom:4px}
+.mode-desc{font-size:.8125rem;line-height:1.5;color:var(--text2)}
+.mode-best{margin-top:auto;padding-top:16px;font-size:.8125rem;color:var(--muted)}
+.mode-best b{font-family:var(--mono);font-weight:400;color:var(--text);font-variant-numeric:tabular-nums;margin-left:4px}
 
 /* settings */
-.settings{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
-.seg-group{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px 4px 4px 12px}
-.seg-label{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
-.seg{display:flex;gap:2px}
-.seg button{font-family:var(--mono);font-size:.75rem;min-height:36px;min-width:44px;padding:0 12px;border-radius:7px;color:var(--muted)}
-.seg button[aria-pressed=true]{background:var(--accent);color:#0a0a0f;font-weight:700}
+.settings{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.seg-group{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 16px;min-height:48px}
+.seg-label{font-size:.8125rem;color:var(--muted)}
+.seg{display:flex;gap:4px}
+.seg button{font-family:var(--mono);font-size:.8125rem;min-height:40px;min-width:44px;padding:0 12px;border-radius:8px;color:var(--text2);transition:background-color 160ms var(--ease),color 160ms var(--ease)}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
 .btn-start{
-  background:var(--accent);color:#0a0a0f;font-family:var(--mono);font-weight:700;letter-spacing:.08em;
-  font-size:.85rem;min-height:48px;padding:0 32px;border-radius:10px;text-transform:uppercase;
-  transition:transform .1s,box-shadow .2s;
+  background:var(--accent);color:var(--on-accent);font-weight:600;font-size:.9375rem;
+  min-height:48px;padding:0 32px;border-radius:12px;margin-left:auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:opacity 160ms var(--ease),transform 120ms var(--ease);
 }
-.btn-start:active{transform:scale(.97)}
-@media(hover:hover){.btn-start:hover{box-shadow:0 0 16px color-mix(in srgb,var(--accent) 45%,transparent)}}
-.hint{font-size:.75rem;color:var(--muted);margin-top:14px}
+@media(hover:hover){.btn-start:hover{opacity:.92}}
+.btn-start:active{transform:scale(.98)}
+.hint{font-size:.8125rem;color:var(--muted)}
 
 /* test */
-.test-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}
-.test-title{font-family:var(--mono);font-size:.85rem;font-weight:700;color:var(--accent)}
-.test-stats{display:flex;gap:6px 16px;flex-wrap:wrap;flex:1}
-.stat{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
-.stat b{color:var(--text)}
-.btn-stop{border:1px solid var(--border);color:var(--muted);min-height:36px;padding:0 14px;border-radius:8px;font-family:var(--mono);font-size:.75rem}
-@media(hover:hover){.btn-stop:hover{border-color:var(--red);color:var(--red)}}
+.test-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;margin-bottom:16px}
+.test-title{font-size:1rem;font-weight:500}
+.test-stats{display:flex;gap:4px 20px;flex-wrap:wrap;flex:1}
+.stat{font-size:.8125rem;color:var(--muted)}
+.stat b{font-family:var(--mono);font-weight:400;color:var(--text);font-variant-numeric:tabular-nums;margin:0 2px 0 4px}
+.btn-stop{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);color:var(--text2);min-height:40px;padding:0 16px;border-radius:8px;font-size:.8125rem;transition:color 160ms var(--ease),border-color 160ms var(--ease)}
+.btn-stop kbd{font-family:var(--mono);font-size:.6875rem;color:var(--muted);border:1px solid var(--line-strong);border-radius:4px;padding:0 4px}
+@media(hover:hover){.btn-stop:hover{color:var(--text);border-color:var(--text2)}}
 
 #reaction-box{
-  width:100%;min-height:min(340px,55vh);border-radius:12px;border:1px solid var(--border);
+  width:100%;min-height:min(340px,55vh);border-radius:12px;border:1px solid var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
   padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;
-  background:var(--surface2);transition:background .12s;
+  background:var(--card);transition:background-color 120ms linear;
 }
-#reaction-box[data-s=go]{background:#14562f}
-#reaction-box[data-s=early]{background:#561818}
-#reaction-box[data-s=between],#reaction-box[data-s=done]{background:#12121e}
-.r-label{font-family:var(--mono);font-size:.85rem;letter-spacing:.08em}
-.r-time{font-family:var(--mono);font-size:clamp(2.2rem,9vw,3.4rem);font-weight:700;line-height:1.1}
-.r-hint{font-size:.8rem;color:rgba(255,255,255,.55)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;min-height:30px}
-.chip{font-family:var(--mono);font-size:.7rem;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:5px;color:var(--muted)}
-.chip.best{border-color:var(--green);color:var(--green)}
+#reaction-box[data-s=go]{background:#17613a}
+#reaction-box[data-s=early]{background:#5c1d20}
+.r-label{font-size:1.125rem;font-weight:500}
+.r-time{font-family:var(--mono);font-size:clamp(2.5rem,10vw,4rem);font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.r-hint{font-size:.875rem;color:var(--text2)}
+#reaction-box[data-s=go] .r-hint,#reaction-box[data-s=early] .r-hint{color:rgba(255,255,255,.7)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;min-height:32px}
+.chip{font-family:var(--mono);font-size:.75rem;font-variant-numeric:tabular-nums;padding:4px 8px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--text2)}
+.chip.best{color:var(--accent);border-color:rgba(242,184,75,.4)}
 
 .stage{position:relative}
-canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--border);background:var(--surface);
+canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);
   touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-.countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,15,.85);border-radius:12px;
-  font-family:var(--mono);font-size:4.5rem;font-weight:700;color:var(--accent);pointer-events:none;transition:opacity .2s}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,13,20,.88);border-radius:12px;
+  font-family:var(--mono);font-size:4rem;color:var(--text);pointer-events:none;transition:opacity 200ms var(--ease)}
 .countdown.off{opacity:0}
 
 /* result */
-.result-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:16px}
-.result-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px}
-.result-mode{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
-.result-score{font-family:var(--mono);font-size:clamp(2rem,9vw,2.8rem);font-weight:700;line-height:1;color:var(--accent)}
-.result-score small{font-size:1rem;font-weight:400;color:var(--muted);margin-left:4px}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;margin-bottom:16px}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:32px}
+.result-mode{font-size:.875rem;color:var(--text2);margin-bottom:8px}
+.result-score{font-family:var(--mono);font-size:clamp(2.5rem,10vw,3.5rem);line-height:1;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.result-score small{font-family:var(--sans);font-size:1rem;color:var(--muted);margin-left:8px;letter-spacing:0}
 .tier{text-align:right}
-.tier-name{font-family:var(--mono);font-size:1.25rem;font-weight:700}
-.tier-pct{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
-.t-bronze{color:#cd7f32}.t-silver{color:#c0c0c0}.t-gold{color:#ffd700}.t-platinum{color:#70e0e0}.t-diamond{color:#b9f2ff}.t-master{color:var(--green)}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
-.metric{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
-.metric-l{font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
-.metric-v{font-family:var(--mono);font-size:1.1rem;font-weight:700}
-.new{font-size:.6rem;color:var(--amber);margin-left:6px;animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.1}}
-.bar-l{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-bottom:6px}
-.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width 1s cubic-bezier(.16,1,.3,1)}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.btn{background:var(--surface2);border:1px solid var(--border);min-height:46px;padding:0 22px;border-radius:10px;font-family:var(--mono);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#0a0a0f;font-weight:700}
-@media(hover:hover){.btn:hover{border-color:var(--accent)}}
+.tier-name{font-size:1.25rem;font-weight:700}
+.tier-pct{font-size:.8125rem;color:var(--muted)}
+.t-bronze{color:#c98a52}.t-silver{color:#b9bcc6}.t-gold{color:#e3bf5b}.t-platinum{color:#7fd0cf}.t-diamond{color:#a9d8f2}.t-master{color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin-bottom:24px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.metric-l{font-size:.8125rem;color:var(--muted);margin-bottom:4px}
+.metric-v{font-family:var(--mono);font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.new{font-family:var(--sans);font-size:.75rem;color:var(--accent);margin-left:8px}
+.bar-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:8px}
+.bar{height:4px;background:var(--raised);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width 800ms var(--ease)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--raised);border:1px solid var(--line-strong);min-height:48px;padding:0 24px;border-radius:12px;font-size:.9375rem;transition:border-color 160ms var(--ease),opacity 160ms var(--ease)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+@media(hover:hover){.btn:hover{border-color:var(--text2)}.btn.primary:hover{opacity:.92}}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,90px);
-  background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 20px;
-  font-family:var(--mono);font-size:.8rem;z-index:99;transition:transform .3s cubic-bezier(.16,1,.3,1);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,96px);
+  background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:12px 20px;
+  font-size:.875rem;z-index:99;transition:transform 300ms var(--ease);white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}
 
 @media(max-width:640px){
-  header{padding:12px 16px}
+  header{padding:0 16px}
   .tagline{display:none}
-  main{padding:20px 14px 60px}
-  .mode-grid{grid-template-columns:1fr;gap:10px}
-  .mode-card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:14px}
+  main{padding:24px 16px 64px}
+  .page-title{font-size:1.5rem}
+  .page-sub{margin-bottom:24px}
+  .mode-grid{grid-template-columns:1fr;gap:8px}
+  .mode-card{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:16px}
   .mode-icon{grid-row:1/4;margin:0}
-  .mode-best{border:0;padding:0;margin-top:4px}
+  .mode-best{padding-top:8px}
   .seg-group{flex:1 1 100%;justify-content:space-between}
-  .btn-start{flex:1 1 100%}
+  .btn-start{flex:1 1 100%;margin-left:0}
   .result-card{padding:20px}
   .actions .btn{flex:1}
+  .btn-stop kbd{display:none}
 }
 @media(max-height:480px) and (orientation:landscape){
   header{position:static}
@@ -156,50 +163,54 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--border
 </head>
 <body>
 <header>
-  <div class="logo">AIM<span>/</span>LAB</div>
+  <div class="logo">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+    <div>AIM<span>/</span>LAB</div>
+  </div>
   <div class="tagline">에임 & 반응 속도 테스트</div>
 </header>
 
 <main>
   <!-- HOME -->
   <section id="home">
-    <p class="section-title">// 테스트 모드 선택</p>
+    <h1 class="page-title">테스트 선택</h1>
+    <p class="page-sub">반응 속도, 클릭 정확도, 추적 능력을 마우스와 터치로 측정합니다.</p>
     <div class="mode-grid">
       <button class="mode-card" data-mode="reaction">
-        <div class="mode-icon">⚡</div>
-        <div class="mode-name">시각 반응 테스트</div>
-        <div class="mode-desc">색상 변화를 감지하고 최대한 빠르게 터치</div>
-        <div class="mode-best">최고 기록: <b id="best-reaction">—</b></div>
+        <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+        <div class="mode-name">시각 반응</div>
+        <div class="mode-desc">색이 바뀌는 순간 최대한 빠르게 누르기</div>
+        <div class="mode-best">최고 기록<b id="best-reaction">—</b></div>
       </button>
       <button class="mode-card" data-mode="flick">
-        <div class="mode-icon">🎯</div>
-        <div class="mode-name">플릭 에임 테스트</div>
-        <div class="mode-desc">무작위 표적을 빠르고 정확하게 클릭</div>
-        <div class="mode-best">최고 기록: <b id="best-flick">—</b></div>
+        <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div>
+        <div class="mode-name">플릭 에임</div>
+        <div class="mode-desc">무작위로 나타나는 표적을 빠르고 정확하게 맞히기</div>
+        <div class="mode-best">최고 기록<b id="best-flick">—</b></div>
       </button>
       <button class="mode-card" data-mode="tracking">
-        <div class="mode-icon">🔵</div>
-        <div class="mode-name">트래킹 테스트</div>
-        <div class="mode-desc">움직이는 원 위에 커서를 최대한 오래 유지</div>
-        <div class="mode-best">최고 기록: <b id="best-tracking">—</b></div>
+        <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1"/></svg></div>
+        <div class="mode-name">트래킹</div>
+        <div class="mode-desc">움직이는 원 위에 커서를 최대한 오래 유지하기</div>
+        <div class="mode-best">최고 기록<b id="best-tracking">—</b></div>
       </button>
     </div>
 
     <div id="settings" class="settings hidden">
-      <div class="seg-group" data-opt="rounds"><span class="seg-label">ROUNDS</span><div class="seg"></div></div>
-      <div class="seg-group" data-opt="duration"><span class="seg-label">TIME</span><div class="seg"></div></div>
-      <div class="seg-group" data-opt="difficulty"><span class="seg-label">LEVEL</span><div class="seg"></div></div>
-      <button class="btn-start" id="btn-start">START</button>
+      <div class="seg-group" data-opt="rounds"><span class="seg-label">라운드</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="duration"><span class="seg-label">시간</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="difficulty"><span class="seg-label">난이도</span><div class="seg"></div></div>
+      <button class="btn-start" id="btn-start">시작</button>
     </div>
-    <p class="hint" id="home-hint">모드를 선택하세요. 마우스·터치 모두 지원합니다.</p>
+    <p class="hint" id="home-hint">위에서 테스트를 하나 고르세요.</p>
   </section>
 
   <!-- TEST -->
   <section id="test" class="hidden">
     <div class="test-header">
-      <span class="test-title" id="test-title"></span>
+      <h2 class="test-title" id="test-title"></h2>
       <div class="test-stats" id="test-stats"></div>
-      <button class="btn-stop" id="btn-stop">중단 (Esc)</button>
+      <button class="btn-stop" id="btn-stop">중단 <kbd>Esc</kbd></button>
     </div>
 
     <div id="view-reaction" class="hidden">
@@ -245,11 +256,11 @@ const store = {
 };
 
 /* ── config ── */
-const COLORS = { reaction: '#4fffb0', flick: '#ff4f6b', tracking: '#4fa8ff' };
+const ACCENT = '#f2b84b', TARGET = '#ff5a5f', NEUTRAL = '#c9ccd6';
 const OPTIONS = {
   rounds:     { values: [5, 10, 20], fmt: v => v },
   duration:   { values: [15, 30, 60], fmt: v => v + 's' },
-  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => v.toUpperCase() }
+  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => ({ easy: '쉬움', normal: '보통', hard: '어려움' })[v] }
 };
 const MODE_OPTS = { reaction: ['rounds'], flick: ['duration', 'difficulty'], tracking: ['duration', 'difficulty'] };
 const settings = Object.assign({ rounds: 10, duration: 30, difficulty: 'normal' }, store.get('settings', {}));
@@ -267,14 +278,14 @@ const TRACK = {
 
 const TIERS = {
   // [threshold, name, label, class] — ordered best → worst
-  reaction: { low: true,  list: [[165,'MASTER','상위 1%','t-master'],[185,'DIAMOND','상위 5%','t-diamond'],[210,'PLATINUM','상위 15%','t-platinum'],[240,'GOLD','상위 35%','t-gold'],[280,'SILVER','상위 65%','t-silver']] },
-  flick:    { low: false, list: [[3.0,'MASTER','상위 1%','t-master'],[2.5,'DIAMOND','상위 5%','t-diamond'],[2.0,'PLATINUM','상위 15%','t-platinum'],[1.5,'GOLD','상위 35%','t-gold'],[1.0,'SILVER','상위 65%','t-silver']] },
-  tracking: { low: false, list: [[85,'MASTER','상위 1%','t-master'],[75,'DIAMOND','상위 5%','t-diamond'],[60,'PLATINUM','상위 15%','t-platinum'],[45,'GOLD','상위 35%','t-gold'],[30,'SILVER','상위 65%','t-silver']] }
+  reaction: { low: true,  list: [[165,'마스터','상위 1%','t-master'],[185,'다이아몬드','상위 5%','t-diamond'],[210,'플래티넘','상위 15%','t-platinum'],[240,'골드','상위 35%','t-gold'],[280,'실버','상위 65%','t-silver']] },
+  flick:    { low: false, list: [[3.0,'마스터','상위 1%','t-master'],[2.5,'다이아몬드','상위 5%','t-diamond'],[2.0,'플래티넘','상위 15%','t-platinum'],[1.5,'골드','상위 35%','t-gold'],[1.0,'실버','상위 65%','t-silver']] },
+  tracking: { low: false, list: [[85,'마스터','상위 1%','t-master'],[75,'다이아몬드','상위 5%','t-diamond'],[60,'플래티넘','상위 15%','t-platinum'],[45,'골드','상위 35%','t-gold'],[30,'실버','상위 65%','t-silver']] }
 };
 function tierOf(mode, v) {
   const t = TIERS[mode];
   for (const [th, name, pct, cls] of t.list) if (t.low ? v <= th : v >= th) return { name, pct, cls };
-  return { name: 'BRONZE', pct: '하위 35%', cls: 't-bronze' };
+  return { name: '브론즈', pct: '하위 35%', cls: 't-bronze' };
 }
 
 /* ── state ── */
@@ -286,7 +297,6 @@ function show(name) {
   for (const id of ['home', 'test', 'result']) $(id).classList.toggle('hidden', id !== name);
   window.scrollTo(0, 0);
 }
-function setAccent(m) { document.documentElement.style.setProperty('--accent', COLORS[m] || COLORS.reaction); }
 
 let toastT;
 function toast(msg) {
@@ -320,7 +330,7 @@ function renderSettings() {
 }
 
 function selectMode(m) {
-  mode = m; setAccent(m);
+  mode = m;
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('active', c.dataset.mode === m));
   $('settings').classList.remove('hidden');
   $('home-hint').classList.add('hidden');
@@ -338,7 +348,6 @@ function goHome() { stop(false); renderBest(); show('home'); }
 function start() {
   if (!mode) return;
   stop(false);
-  setAccent(mode);
   show('test');
   $('view-reaction').classList.toggle('hidden', mode !== 'reaction');
   $('view-canvas').classList.toggle('hidden', mode === 'reaction');
@@ -364,7 +373,7 @@ function reactionTest() {
   const results = [];
   let state = 'idle', timer = 0, t0 = 0, alive = true;
 
-  setHeader('// 시각 반응 테스트', [['라운드', 'r-round', 0, ' / ' + total], ['평균', 'r-avg', '—', 'ms']]);
+  setHeader('시각 반응', [['라운드', 'r-round', 0, ' / ' + total], ['평균', 'r-avg', '—', 'ms']]);
   $('r-chips').innerHTML = '';
 
   const ui = (s, label, time, hint) => {
@@ -377,10 +386,10 @@ function reactionTest() {
   function next() {
     if (!alive) return;
     setText('r-round', results.length + 1);
-    ui('wait', '초록색이 되면 터치!', '', '기다리세요…');
+    ui('wait', '초록색으로 바뀌면 누르세요', '', '기다리세요…');
     timer = setTimeout(() => {
       if (!alive) return;
-      ui('go', '지금!', '', '');
+      ui('go', '지금', '', '');
       // 실제로 화면에 그려진 프레임 기준으로 시작 시각 기록
       requestAnimationFrame(() => { if (state === 'go') t0 = performance.now(); });
     }, rand(1500, 4500));
@@ -391,7 +400,7 @@ function reactionTest() {
     const now = performance.now();
     if (state === 'wait') {
       clearTimeout(timer);
-      ui('early', '너무 빨랐습니다!', '', '잠시 후 다시 시작합니다');
+      ui('early', '너무 일찍 눌렀습니다', '', '잠시 후 다시 시작합니다');
       timer = setTimeout(next, 1100);
     } else if (state === 'go') {
       if (!t0) return;
@@ -405,8 +414,8 @@ function reactionTest() {
       const min = Math.min(...results);
       [...$('r-chips').children].forEach((c, i) => c.classList.toggle('best', results[i] === min));
       const done = results.length >= total;
-      ui(done ? 'done' : 'between', '반응 속도', ms.toFixed(1) + 'ms', done ? '' : '터치하여 계속');
-      $('r-time').style.color = ms < 200 ? 'var(--green)' : ms < 300 ? 'var(--amber)' : 'var(--red)';
+      ui(done ? 'done' : 'between', '반응 속도', ms.toFixed(1) + 'ms', done ? '' : '눌러서 계속');
+      $('r-time').style.color = ms < 200 ? 'var(--good)' : ms < 300 ? 'var(--accent)' : 'var(--bad)';
       if (done) timer = setTimeout(finish, 900);
     } else if (state === 'between') {
       next();
@@ -426,10 +435,10 @@ function reactionTest() {
     const isNew = prev === null || avg < prev;
     if (isNew) store.set('best_reaction', avg);
     showResult({
-      mode: 'reaction', name: '시각 반응 테스트', score: avg.toFixed(1), unit: 'ms', tier: tierOf('reaction', avg), isNew,
+      mode: 'reaction', name: '시각 반응', score: avg.toFixed(1), unit: 'ms', tier: tierOf('reaction', avg), isNew,
       barPct: clamp(Math.round((400 - avg) / 300 * 100), 0, 100), barL: '빠름 (< 160ms)', barR: '느림 (> 400ms)',
-      metrics: [['AVERAGE', avg.toFixed(1) + 'ms', isNew], ['BEST', Math.min(...results).toFixed(1) + 'ms'],
-                ['WORST', Math.max(...results).toFixed(1) + 'ms'], ['SAMPLES', results.length + '회']]
+      metrics: [['평균', avg.toFixed(1) + 'ms', isNew], ['최고', Math.min(...results).toFixed(1) + 'ms'],
+                ['최저', Math.max(...results).toFixed(1) + 'ms'], ['측정 횟수', results.length + '회']]
     });
   }
   function teardown() {
@@ -466,7 +475,7 @@ function pointerPos(e) {
 function drawBase(color, fraction) {
   const { w, h } = view;
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#111118'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#11141c'; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x < w; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
@@ -509,15 +518,15 @@ function flickTest() {
   const cfg = FLICK[settings.difficulty], duration = settings.duration;
   let targets = [], particles = [], hits = 0, misses = 0, endAt = 0, running = false, alive = true;
   let cancelCd = () => {}, cancelLoop = () => {};
-  const color = COLORS.flick;
+  const color = TARGET;
 
-  setHeader('// 플릭 에임 테스트', [['HIT', 'f-hits', 0, ''], ['시간', 'f-time', clock(duration), ''], ['명중률', 'f-acc', '—', '%']]);
-  fitCanvas(); drawBase(color, 1);
+  setHeader('플릭 에임', [['명중', 'f-hits', 0, ''], ['시간', 'f-time', clock(duration), ''], ['명중률', 'f-acc', '—', '%']]);
+  fitCanvas(); drawBase(ACCENT, 1);
 
   const onResize = () => {
     const o = fitCanvas();
     if (o.w) for (const t of targets) { t.x *= view.w / o.w; t.y *= view.h / o.h; }
-    if (!running) drawBase(color, 1);
+    if (!running) drawBase(ACCENT, 1);
   };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
@@ -546,7 +555,7 @@ function flickTest() {
       }
     } else {
       misses++;
-      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#7b7b92', miss: true });
+      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#8089a0', miss: true });
     }
     updateUI();
   }
@@ -561,7 +570,7 @@ function flickTest() {
     if (targets.length < before) { misses += before - targets.length; updateUI(); }
     while (targets.length < cfg.count) spawn();
 
-    drawBase(color, remain * 1000 / (duration * 1000));
+    drawBase(ACCENT, remain * 1000 / (duration * 1000));
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.miss ? 3 : 2, 0, 7); ctx.fill();
@@ -575,10 +584,8 @@ function flickTest() {
       const pulse = Math.sin(now * .005) * .12 + .88;
       ctx.globalAlpha = fade * .3; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(t.x, t.y, t.r * (1.3 + pulse * .15), 0, 7); ctx.stroke();
-      const g = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, t.r);
-      g.addColorStop(0, 'rgba(255,79,107,.5)'); g.addColorStop(.6, 'rgba(255,79,107,.2)'); g.addColorStop(1, 'rgba(255,79,107,0)');
-      ctx.globalAlpha = fade; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, 7); ctx.fill();
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(t.x, t.y, t.r * .55, 0, 7); ctx.fill();
+      ctx.globalAlpha = fade * .22; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, 7); ctx.fill();
+      ctx.globalAlpha = fade; ctx.beginPath(); ctx.arc(t.x, t.y, t.r * .55, 0, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.globalAlpha = fade * .8;
       const c = t.r * .35;
       ctx.beginPath(); ctx.moveTo(t.x - c, t.y); ctx.lineTo(t.x + c, t.y); ctx.moveTo(t.x, t.y - c); ctx.lineTo(t.x, t.y + c); ctx.stroke();
@@ -607,9 +614,9 @@ function flickTest() {
     const prev = store.get('best_flick'), isNew = prev === null || hits > prev;
     if (isNew) store.set('best_flick', hits);
     showResult({
-      mode: 'flick', name: '플릭 에임 테스트', score: hits, unit: '개', tier: tierOf('flick', hps), isNew,
-      barPct: Math.min(100, hps / 3.5 * 100), barL: '느림', barR: '빠름 (3.5+ HPS)',
-      metrics: [['HITS', hits + '개', isNew], ['ACCURACY', acc + '%'], ['MISSES', misses + '회'], ['HIT/SEC', hps + '/s']]
+      mode: 'flick', name: '플릭 에임', score: hits, unit: '개', tier: tierOf('flick', hps), isNew,
+      barPct: Math.min(100, hps / 3.5 * 100), barL: '느림', barR: '빠름 (초당 3.5회 이상)',
+      metrics: [['명중', hits + '개', isNew], ['명중률', acc + '%'], ['빗맞힘', misses + '회'], ['초당 명중', hps + '/s']]
     });
   }
   return { stop: teardown };
@@ -618,22 +625,22 @@ function flickTest() {
 /* ═════════════ ③ TRACKING ═════════════ */
 function trackingTest() {
   const cfg = TRACK[settings.difficulty], duration = settings.duration;
-  const color = COLORS.tracking;
+  const color = NEUTRAL;
   const tg = { x: 0, y: 0, angle: Math.random() * Math.PI * 2, want: 0, r: cfg.r };
   tg.want = tg.angle;
   const ptr = { x: -999, y: -999, active: false };
   let trail = [], onTime = 0, total = 0, on = false, endAt = 0, running = false, alive = true;
   let cancelCd = () => {}, cancelLoop = () => {};
 
-  setHeader('// 트래킹 테스트', [['트래킹', 't-pct', 0, '%'], ['시간', 't-time', clock(duration), '']]);
+  setHeader('트래킹', [['트래킹', 't-pct', 0, '%'], ['시간', 't-time', clock(duration), '']]);
   fitCanvas(); tg.x = view.w / 2; tg.y = view.h / 2;
   const scale = () => clamp(view.w / 900, .7, 1.2);
-  drawBase(color, 1);
+  drawBase(ACCENT, 1);
 
   const onResize = () => {
     const o = fitCanvas();
     if (o.w) { tg.x *= view.w / o.w; tg.y *= view.h / o.h; }
-    if (!running) drawBase(color, 1);
+    if (!running) drawBase(ACCENT, 1);
   };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
@@ -676,19 +683,16 @@ function trackingTest() {
   }
 
   function draw(remain) {
-    drawBase(color, remain / duration);
+    drawBase(ACCENT, remain / duration);
     trail.forEach((p, i) => {
       const k = i / trail.length;
       ctx.globalAlpha = k * .15; ctx.fillStyle = color;
       ctx.beginPath(); ctx.arc(p.x, p.y, tg.r * .3 * k, 0, 7); ctx.fill();
     });
-    const c = on ? '#4fffb0' : color;
-    const g = ctx.createRadialGradient(tg.x, tg.y, 0, tg.x, tg.y, tg.r * 1.6);
-    g.addColorStop(0, on ? 'rgba(79,255,176,.25)' : 'rgba(79,168,255,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r * 1.6, 0, 7); ctx.fill();
-    ctx.strokeStyle = c; ctx.lineWidth = on ? 2.5 : 1.5; ctx.globalAlpha = on ? 1 : .65;
+    const c = on ? ACCENT : color;
+    ctx.strokeStyle = c; ctx.lineWidth = on ? 2.5 : 1.5; ctx.globalAlpha = on ? 1 : .7;
     ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, 7); ctx.stroke();
-    ctx.fillStyle = on ? 'rgba(79,255,176,.15)' : 'rgba(79,168,255,.08)'; ctx.fill();
+    ctx.fillStyle = c; ctx.globalAlpha = on ? .18 : .06; ctx.fill();
     ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tg.x, tg.y, 4, 0, 7); ctx.fill();
     if (ptr.active) {
       ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2;
@@ -716,9 +720,9 @@ function trackingTest() {
     const prev = store.get('best_tracking'), isNew = prev === null || pct > prev;
     if (isNew) store.set('best_tracking', pct);
     showResult({
-      mode: 'tracking', name: '트래킹 테스트', score: pct, unit: '%', tier: tierOf('tracking', pct), isNew,
+      mode: 'tracking', name: '트래킹', score: pct, unit: '%', tier: tierOf('tracking', pct), isNew,
       barPct: pct, barL: '0%', barR: '100%',
-      metrics: [['TRACKING', pct + '%', isNew], ['ON TARGET', onTime.toFixed(1) + 's'], ['DURATION', duration + 's'], ['DIFFICULTY', settings.difficulty.toUpperCase()]]
+      metrics: [['트래킹', pct + '%', isNew], ['표적 유지', onTime.toFixed(1) + 's'], ['진행 시간', duration + 's'], ['난이도', ({ easy: '쉬움', normal: '보통', hard: '어려움' })[settings.difficulty]]]
     });
   }
   return { stop: teardown };
@@ -727,9 +731,8 @@ function trackingTest() {
 /* ═════════════ RESULT ═════════════ */
 function showResult(d) {
   session = null;
-  setAccent(d.mode);
   show('result');
-  if (d.isNew) toast('🏆 신기록 달성!');
+  if (d.isNew) toast('신기록을 달성했습니다');
   $('result-card').innerHTML = `
     <div class="result-head">
       <div>
@@ -739,7 +742,7 @@ function showResult(d) {
       <div class="tier"><div class="tier-name ${d.tier.cls}">${d.tier.name}</div><div class="tier-pct">${d.tier.pct}</div></div>
     </div>
     <div class="metrics">${d.metrics.map(([l, v, n]) =>
-      `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">NEW</span>' : ''}</div></div>`).join('')}</div>
+      `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">신기록</span>' : ''}</div></div>`).join('')}</div>
     <div class="bar-l"><span>${d.barL}</span><span>${d.barR}</span></div>
     <div class="bar"><i id="bar-fill"></i></div>`;
   setTimeout(() => { const b = $('bar-fill'); if (b) b.style.width = d.barPct + '%'; }, 100);
