@@ -2,1683 +2,761 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="AIM LAB — 시각 반응 속도, 플릭 에임, 트래킹 능력을 측정하는 에임 & 반응 속도 테스트">
 <title>AIM LAB — 에임 & 반응 속도 테스트</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --surface2: #1a1a24;
-    --border: #2a2a38;
-    --text: #e8e8f0;
-    --text-muted: #6b6b80;
-    --accent: #4fffb0;
-    --accent2: #ff4f6b;
-    --accent3: #4fa8ff;
-    --accent4: #ffb84f;
-    --mono: 'Space Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-  }
+:root{
+  --bg:#0a0a0f; --surface:#111118; --surface2:#1a1a24; --border:#2a2a38;
+  --text:#e8e8f0; --muted:#7b7b92;
+  --green:#4fffb0; --red:#ff4f6b; --blue:#4fa8ff; --amber:#ffb84f;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --accent:var(--green);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:radial-gradient(circle at 50% 0%,#1a1a24 0%,var(--bg) 70%) fixed;
+  color:var(--text);font-family:var(--sans);min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;line-height:1.5;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;border-bottom:1px solid var(--border);
+  background:rgba(10,10,15,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.logo{font-family:var(--mono);font-weight:700;letter-spacing:.1em;color:var(--green);font-size:1.05rem}
+.logo span{color:var(--muted);font-weight:400}
+.tagline{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
 
-  body {
-    background: radial-gradient(circle at 50% 0%, #1a1a24 0%, var(--bg) 100%); /* 배경에 은은한 깊이감 추가 */
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-    overflow-x: hidden;
-    -webkit-tap-highlight-color: transparent;
-  }
+main{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+.hidden{display:none!important}
+.section-title{font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
 
-  /* ─── SCROLLBAR ─── */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+/* mode cards */
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.mode-card{
+  text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:18px 16px;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
+  user-select:none;-webkit-user-select:none;
+}
+.mode-card[data-mode=reaction]{--c:var(--green)}
+.mode-card[data-mode=flick]{--c:var(--red)}
+.mode-card[data-mode=tracking]{--c:var(--blue)}
+@media(hover:hover){.mode-card:hover{background:var(--surface2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}}
+.mode-card.active{border-color:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 15%,transparent);background:var(--surface2)}
+.mode-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:1.1rem;margin-bottom:10px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.mode-name{font-size:.9rem;font-weight:600;margin-bottom:2px}
+.mode-desc{font-size:.75rem;color:var(--muted)}
+.mode-best{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.mode-best b{color:var(--c);font-weight:700}
 
-  /* ─── HEADER ─── */
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 32px;
-    border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(10,10,15,0.9);
-    backdrop-filter: blur(12px);
-  }
-  .logo {
-    font-family: var(--mono);
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--accent);
-  }
-  .logo span { color: var(--text-muted); font-weight: 400; }
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .best-badge {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 4px;
-    display: none;
-  }
+/* settings */
+.settings{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.seg-group{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px 4px 4px 12px}
+.seg-label{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.seg{display:flex;gap:2px}
+.seg button{font-family:var(--mono);font-size:.75rem;min-height:36px;min-width:44px;padding:0 12px;border-radius:7px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#0a0a0f;font-weight:700}
+.btn-start{
+  background:var(--accent);color:#0a0a0f;font-family:var(--mono);font-weight:700;letter-spacing:.08em;
+  font-size:.85rem;min-height:48px;padding:0 32px;border-radius:10px;text-transform:uppercase;
+  transition:transform .1s,box-shadow .2s;
+}
+.btn-start:active{transform:scale(.97)}
+@media(hover:hover){.btn-start:hover{box-shadow:0 0 16px color-mix(in srgb,var(--accent) 45%,transparent)}}
+.hint{font-size:.75rem;color:var(--muted);margin-top:14px}
 
-  /* ─── MAIN LAYOUT ─── */
-  main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+/* test */
+.test-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}
+.test-title{font-family:var(--mono);font-size:.85rem;font-weight:700;color:var(--accent)}
+.test-stats{display:flex;gap:6px 16px;flex-wrap:wrap;flex:1}
+.stat{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.stat b{color:var(--text)}
+.btn-stop{border:1px solid var(--border);color:var(--muted);min-height:36px;padding:0 14px;border-radius:8px;font-family:var(--mono);font-size:.75rem}
+@media(hover:hover){.btn-stop:hover{border-color:var(--red);color:var(--red)}}
 
-  /* ─── SECTION TITLES ─── */
-  .section-title {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.15em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    margin-bottom: 20px;
-  }
+#reaction-box{
+  width:100%;min-height:min(340px,55vh);border-radius:12px;border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+  padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;
+  background:var(--surface2);transition:background .12s;
+}
+#reaction-box[data-s=go]{background:#14562f}
+#reaction-box[data-s=early]{background:#561818}
+#reaction-box[data-s=between],#reaction-box[data-s=done]{background:#12121e}
+.r-label{font-family:var(--mono);font-size:.85rem;letter-spacing:.08em}
+.r-time{font-family:var(--mono);font-size:clamp(2.2rem,9vw,3.4rem);font-weight:700;line-height:1.1}
+.r-hint{font-size:.8rem;color:rgba(255,255,255,.55)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;min-height:30px}
+.chip{font-family:var(--mono);font-size:.7rem;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:5px;color:var(--muted)}
+.chip.best{border-color:var(--green);color:var(--green)}
 
-  /* ─── MODE SELECTOR ─── */
-  .mode-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 40px;
-  }
-  .mode-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px; /* 모서리 살짝 더 둥글게 */
-    padding: 20px 16px;
-    cursor: pointer;
-    transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    position: relative;
-    overflow: hidden;
-    user-select: none;
-  }
-  .mode-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .mode-card.reaction::before { background: linear-gradient(135deg, rgba(79,255,176,0.06), transparent); }
-  .mode-card.flick::before    { background: linear-gradient(135deg, rgba(255,79,107,0.06), transparent); }
-  .mode-card.tracking::before { background: linear-gradient(135deg, rgba(79,168,255,0.06), transparent); }
+.stage{position:relative}
+canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--border);background:var(--surface);
+  touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,15,.85);border-radius:12px;
+  font-family:var(--mono);font-size:4.5rem;font-weight:700;color:var(--accent);pointer-events:none;transition:opacity .2s}
+.countdown.off{opacity:0}
 
-  .mode-card:hover { 
-    border-color: #3a3a4a; 
-    background: var(--surface2);
-    transform: translateY(-2px); /* 호버 시 살짝 떠오르는 효과 */
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4); 
-  }
-  .mode-card:hover::before { opacity: 1; }
-  .mode-card.active.reaction { border-color: var(--accent); box-shadow: 0 0 20px rgba(79,255,176,0.1); }
-  .mode-card.active.flick    { border-color: var(--accent2); box-shadow: 0 0 20px rgba(255,79,107,0.1); }
-  .mode-card.active.tracking { border-color: var(--accent3); box-shadow: 0 0 20px rgba(79,168,255,0.1); }
-  .mode-card.active::before  { opacity: 1; }
+/* result */
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:16px}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.result-mode{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.result-score{font-family:var(--mono);font-size:clamp(2rem,9vw,2.8rem);font-weight:700;line-height:1;color:var(--accent)}
+.result-score small{font-size:1rem;font-weight:400;color:var(--muted);margin-left:4px}
+.tier{text-align:right}
+.tier-name{font-family:var(--mono);font-size:1.25rem;font-weight:700}
+.tier-pct{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.t-bronze{color:#cd7f32}.t-silver{color:#c0c0c0}.t-gold{color:#ffd700}.t-platinum{color:#70e0e0}.t-diamond{color:#b9f2ff}.t-master{color:var(--green)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.metric-l{font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
+.metric-v{font-family:var(--mono);font-size:1.1rem;font-weight:700}
+.new{font-size:.6rem;color:var(--amber);margin-left:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.1}}
+.bar-l{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-bottom:6px}
+.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width 1s cubic-bezier(.16,1,.3,1)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:var(--surface2);border:1px solid var(--border);min-height:46px;padding:0 22px;border-radius:10px;font-family:var(--mono);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0a0a0f;font-weight:700}
+@media(hover:hover){.btn:hover{border-color:var(--accent)}}
 
-  .mode-icon {
-    width: 36px; height: 36px;
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 12px;
-    font-size: 1.1rem;
-  }
-  .reaction .mode-icon { background: rgba(79,255,176,0.12); }
-  .flick .mode-icon    { background: rgba(255,79,107,0.12); }
-  .tracking .mode-icon { background: rgba(79,168,255,0.12); }
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,90px);
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 20px;
+  font-family:var(--mono);font-size:.8rem;z-index:99;transition:transform .3s cubic-bezier(.16,1,.3,1);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
 
-  .mode-name {
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 4px;
-    color: var(--text);
-  }
-  .mode-desc {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-  }
-  .mode-best {
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-  }
-  .reaction .mode-best span { color: var(--accent); }
-  .flick .mode-best span    { color: var(--accent2); }
-  .tracking .mode-best span { color: var(--accent3); }
-
-  /* ─── SETTINGS ─── */
-  .settings-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-  }
-  .setting-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 12px;
-  }
-  .setting-label {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    font-family: var(--mono);
-  }
-  .setting-select {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    cursor: pointer;
-    outline: none;
-    appearance: none;
-    padding-right: 4px;
-  }
-  .setting-select option { background: var(--surface2); color: var(--text); }
-
-  /* ─── START BUTTON ─── */
-  .btn-start {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--accent);
-    color: #0a0a0f;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 8px;
-    font-family: var(--mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
-    text-transform: uppercase;
-  }
-  .btn-start:hover { 
-    opacity: 0.9; 
-    box-shadow: 0 0 15px rgba(79, 255, 176, 0.4); /* 버튼 고유색 발광 효과 */
-  }
-  .btn-start:active { transform: scale(0.98); }
-  .btn-start.flick-btn { background: var(--accent2); }
-  .btn-start.flick-btn:hover { box-shadow: 0 0 15px rgba(255, 79, 107, 0.4); }
-  .btn-start.tracking-btn { background: var(--accent3); }
-  .btn-start.tracking-btn:hover { box-shadow: 0 0 15px rgba(79, 168, 255, 0.4); }
-
-  /* ─── TEST AREA ─── */
-  #test-area {
-    display: none;
-    flex-direction: column;
-    gap: 16px;
-  }
-  #test-area.visible { display: flex; }
-
-  .test-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .test-title {
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-  .reaction-title { color: var(--accent); }
-  .flick-title    { color: var(--accent2); }
-  .tracking-title { color: var(--accent3); }
-
-  .test-stats {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .stat-item {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-  }
-  .stat-item span {
-    color: var(--text);
-    font-weight: 700;
-  }
-
-  .btn-stop {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 6px 14px;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .btn-stop:hover { border-color: var(--accent2); color: var(--accent2); }
-
-  /* ─── REACTION TEST ─── */
-  #reaction-box {
-    width: 100%;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.15s;
-    user-select: none;
-    flex-direction: column;
-    gap: 8px;
-    position: relative;
-    overflow: hidden;
-    min-height: 320px;
-  }
-  .reaction-label {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    opacity: 0.8;
-  }
-  .reaction-time {
-    font-family: var(--mono);
-    font-size: 3rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .reaction-hint {
-    font-size: 0.75rem;
-    color: rgba(255,255,255,0.5);
-    margin-top: 4px;
-  }
-
-  /* ─── REACTION HISTORY ─── */
-  .reaction-history {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .hist-chip {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    padding: 4px 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text-muted);
-  }
-  .hist-chip.best { border-color: var(--accent); color: var(--accent); }
-
-  /* ─── CANVAS TESTS ─── */
-  #flick-canvas, #tracking-canvas {
-    width: 100%;
-    border-radius: 12px;
-    display: block;
-    cursor: crosshair;
-    border: 1px solid var(--border);
-    touch-action: none; /* 추가: 모바일 스와이프/스크롤 방지 */
-  }
-
-  /* ─── RESULTS ─── */
-  #result-area {
-    display: none;
-  }
-  #result-area.visible { display: block; }
-
-  .result-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 32px;
-    margin-bottom: 16px;
-  }
-  .result-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .result-mode-name {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    margin-bottom: 6px;
-  }
-  .result-score {
-    font-family: var(--mono);
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .result-score.reaction-color { color: var(--accent); }
-  .result-score.flick-color    { color: var(--accent2); }
-  .result-score.tracking-color { color: var(--accent3); }
-  .result-unit {
-    font-size: 1rem;
-    font-weight: 400;
-    color: var(--text-muted);
-    margin-left: 4px;
-  }
-
-  /* ─── TIER ─── */
-  .tier-badge {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-  }
-  .tier-name {
-    font-family: var(--mono);
-    font-size: 1.2rem;
-    font-weight: 700;
-  }
-  .tier-percentile {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    font-family: var(--mono);
-  }
-  .tier-bronze   { color: #cd7f32; }
-  .tier-silver   { color: #c0c0c0; }
-  .tier-gold     { color: #ffd700; }
-  .tier-platinum { color: #70e0e0; }
-  .tier-diamond  { color: #b9f2ff; }
-  .tier-master   { color: var(--accent); }
-
-  .result-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .result-metric {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px;
-  }
-  .metric-label {
-    font-size: 0.68rem;
-    color: var(--text-muted);
-    font-family: var(--mono);
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .metric-value {
-    font-family: var(--mono);
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .metric-new {
-    font-size: 0.6rem;
-    color: var(--accent4);
-    font-family: var(--mono);
-    margin-left: 4px;
-    animation: blink 1s infinite;
-  }
-  @keyframes blink {
-    0%,100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  /* ─── BAR ─── */
-  .result-bar-wrap {
-    margin-top: 4px;
-  }
-  .result-bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.68rem;
-    color: var(--text-muted);
-    font-family: var(--mono);
-    margin-bottom: 6px;
-  }
-  .result-bar-bg {
-    height: 6px;
-    background: var(--surface2);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .result-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .reaction-fill { background: linear-gradient(90deg, var(--accent), #00c080); }
-  .flick-fill    { background: linear-gradient(90deg, var(--accent2), #c0002a); }
-  .tracking-fill { background: linear-gradient(90deg, var(--accent3), #0070c0); }
-
-  .result-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-  }
-  .btn-retry {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: border-color 0.2s;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .btn-retry:hover { border-color: var(--accent); color: var(--accent); }
-
-  /* ─── HOME ─── */
-  #home-area { display: block; }
-  #home-area.hidden { display: none; }
-
-  /* ─── PROGRESS DOTS ─── */
-  .progress-dots {
-    display: flex;
-    gap: 6px;
-    justify-content: center;
-    margin-top: 8px;
-  }
-  .dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--border);
-    transition: background 0.3s;
-  }
-  .dot.done { background: var(--accent); }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 600px) {
-    header { padding: 16px 20px; }
-    main { padding: 24px 16px 60px; }
-    .mode-grid { grid-template-columns: 1fr; }
-    .reaction-time { font-size: 2.2rem; }
-    #reaction-box { min-height: 240px; }
-    .result-card { padding: 20px; }
-    .result-score { font-size: 1.9rem; }
-    .mode-name { font-size: 0.8rem; }
-    .mode-desc { font-size: 0.68rem; }
-  }
-
-  /* ─── FLICK TARGET GLOW ─── */
-  .canvas-container { position: relative; }
-
-  /* ─── TOAST ─── */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(60px);
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    color: var(--text);
-    z-index: 9999;
-    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
-    white-space: nowrap;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-
-  /* ─── COUNTDOWN ─── */
-  .countdown-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(10,10,15,0.85);
-    border-radius: 12px;
-    z-index: 10;
-    font-family: var(--mono);
-    font-size: 4rem;
-    font-weight: 700;
-    color: var(--accent);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .countdown-overlay.visible { opacity: 1; }
+@media(max-width:640px){
+  header{padding:12px 16px}
+  .tagline{display:none}
+  main{padding:20px 14px 60px}
+  .mode-grid{grid-template-columns:1fr;gap:10px}
+  .mode-card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:14px}
+  .mode-icon{grid-row:1/4;margin:0}
+  .mode-best{border:0;padding:0;margin-top:4px}
+  .seg-group{flex:1 1 100%;justify-content:space-between}
+  .btn-start{flex:1 1 100%}
+  .result-card{padding:20px}
+  .actions .btn{flex:1}
+}
+@media(max-height:480px) and (orientation:landscape){
+  header{position:static}
+  #reaction-box{min-height:200px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">AIM<span>/</span>LAB</div>
-  <div class="header-right">
-    <div class="best-badge" id="global-best">베스트 기록 저장됨</div>
-  </div>
+  <div class="tagline">에임 & 반응 속도 테스트</div>
 </header>
 
 <main>
-
   <!-- HOME -->
-  <div id="home-area">
+  <section id="home">
     <p class="section-title">// 테스트 모드 선택</p>
     <div class="mode-grid">
-      <div class="mode-card reaction" id="card-reaction" onclick="selectMode('reaction')">
+      <button class="mode-card" data-mode="reaction">
         <div class="mode-icon">⚡</div>
         <div class="mode-name">시각 반응 테스트</div>
-        <div class="mode-desc">색상 변화를 감지하고 최대한 빠르게 클릭</div>
-        <div class="mode-best">최고 기록: <span id="best-reaction">—</span></div>
-      </div>
-      <div class="mode-card flick" id="card-flick" onclick="selectMode('flick')">
+        <div class="mode-desc">색상 변화를 감지하고 최대한 빠르게 터치</div>
+        <div class="mode-best">최고 기록: <b id="best-reaction">—</b></div>
+      </button>
+      <button class="mode-card" data-mode="flick">
         <div class="mode-icon">🎯</div>
         <div class="mode-name">플릭 에임 테스트</div>
         <div class="mode-desc">무작위 표적을 빠르고 정확하게 클릭</div>
-        <div class="mode-best">최고 기록: <span id="best-flick">—</span></div>
-      </div>
-      <div class="mode-card tracking" id="card-tracking" onclick="selectMode('tracking')">
+        <div class="mode-best">최고 기록: <b id="best-flick">—</b></div>
+      </button>
+      <button class="mode-card" data-mode="tracking">
         <div class="mode-icon">🔵</div>
         <div class="mode-name">트래킹 테스트</div>
         <div class="mode-desc">움직이는 원 위에 커서를 최대한 오래 유지</div>
-        <div class="mode-best">최고 기록: <span id="best-tracking">—</span></div>
-      </div>
+        <div class="mode-best">최고 기록: <b id="best-tracking">—</b></div>
+      </button>
     </div>
 
-    <div id="settings-row" class="settings-row" style="display:none">
-      <div class="setting-group" id="sg-rounds" style="display:none">
-        <span class="setting-label">ROUNDS</span>
-        <select class="setting-select" id="sel-rounds">
-          <option value="5">5</option>
-          <option value="10" selected>10</option>
-          <option value="20">20</option>
-        </select>
-      </div>
-      <div class="setting-group" id="sg-duration" style="display:none">
-        <span class="setting-label">TIME</span>
-        <select class="setting-select" id="sel-duration">
-          <option value="15">15s</option>
-          <option value="30" selected>30s</option>
-          <option value="60">60s</option>
-        </select>
-      </div>
-      <div class="setting-group" id="sg-difficulty" style="display:none">
-        <span class="setting-label">DIFFICULTY</span>
-        <select class="setting-select" id="sel-difficulty">
-          <option value="easy">EASY</option>
-          <option value="normal" selected>NORMAL</option>
-          <option value="hard">HARD</option>
-        </select>
-      </div>
-      <button class="btn-start" id="btn-start" onclick="startTest()">START</button>
+    <div id="settings" class="settings hidden">
+      <div class="seg-group" data-opt="rounds"><span class="seg-label">ROUNDS</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="duration"><span class="seg-label">TIME</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="difficulty"><span class="seg-label">LEVEL</span><div class="seg"></div></div>
+      <button class="btn-start" id="btn-start">START</button>
     </div>
-  </div>
+    <p class="hint" id="home-hint">모드를 선택하세요. 마우스·터치 모두 지원합니다.</p>
+  </section>
 
-  <!-- TEST AREA -->
-  <div id="test-area">
-
-    <!-- REACTION TEST -->
-    <div id="reaction-test" style="display:none">
-      <div class="test-header">
-        <span class="test-title reaction-title">// 시각 반응 테스트</span>
-        <div class="test-stats">
-          <div class="stat-item">라운드 <span id="r-round">0</span>/<span id="r-total">10</span></div>
-          <div class="stat-item">평균 <span id="r-avg">—</span>ms</div>
-        </div>
-        <button class="btn-stop" onclick="stopTest()">중단</button>
-      </div>
-      <div id="reaction-box" onclick="reactionClick()">
-        <div class="reaction-label" id="r-label">준비 중...</div>
-        <div class="reaction-time" id="r-time" style="display:none"></div>
-        <div class="reaction-hint" id="r-hint"></div>
-      </div>
-      <div class="reaction-history" id="r-history"></div>
+  <!-- TEST -->
+  <section id="test" class="hidden">
+    <div class="test-header">
+      <span class="test-title" id="test-title"></span>
+      <div class="test-stats" id="test-stats"></div>
+      <button class="btn-stop" id="btn-stop">중단 (Esc)</button>
     </div>
 
-    <!-- FLICK TEST -->
-    <div id="flick-test" style="display:none">
-      <div class="test-header">
-        <span class="test-title flick-title">// 플릭 에임 테스트</span>
-        <div class="test-stats">
-          <div class="stat-item">HIT <span id="f-hits">0</span>/<span id="f-total">0</span></div>
-          <div class="stat-item">시간 <span id="f-time">00:30</span></div>
-          <div class="stat-item">명중률 <span id="f-acc">—</span>%</div>
-        </div>
-        <button class="btn-stop" onclick="stopTest()">중단</button>
+    <div id="view-reaction" class="hidden">
+      <div id="reaction-box" role="button" tabindex="0" aria-live="polite">
+        <div class="r-label" id="r-label"></div>
+        <div class="r-time" id="r-time"></div>
+        <div class="r-hint" id="r-hint"></div>
       </div>
-      <div class="canvas-container">
-        <canvas id="flick-canvas"></canvas>
-        <div class="countdown-overlay" id="flick-countdown">3</div>
-      </div>
+      <div class="chips" id="r-chips"></div>
     </div>
 
-    <!-- TRACKING TEST -->
-    <div id="tracking-test" style="display:none">
-      <div class="test-header">
-        <span class="test-title tracking-title">// 트래킹 테스트</span>
-        <div class="test-stats">
-          <div class="stat-item">트래킹 <span id="t-pct">0</span>%</div>
-          <div class="stat-item">시간 <span id="t-time">00:30</span></div>
-        </div>
-        <button class="btn-stop" onclick="stopTest()">중단</button>
+    <div id="view-canvas" class="hidden">
+      <div class="stage">
+        <canvas id="canvas"></canvas>
+        <div class="countdown off" id="countdown">3</div>
       </div>
-      <div class="canvas-container">
-        <canvas id="tracking-canvas"></canvas>
-        <div class="countdown-overlay" id="tracking-countdown">3</div>
-      </div>
-      <div class="progress-dots" id="t-dots"></div>
     </div>
+  </section>
 
-  </div>
-
-  <!-- RESULT AREA -->
-  <div id="result-area">
-    <div class="result-card" id="result-card">
-      <!-- populated by JS -->
+  <!-- RESULT -->
+  <section id="result" class="hidden">
+    <div class="result-card" id="result-card"></div>
+    <div class="actions">
+      <button class="btn primary" id="btn-retry">다시 시도</button>
+      <button class="btn" id="btn-home">홈으로</button>
     </div>
-    <div class="result-actions">
-      <button class="btn-retry" id="btn-retry" onclick="retryTest()">다시 시도</button>
-      <button class="btn-retry" onclick="goHome()">홈으로</button>
-    </div>
-  </div>
-
+  </section>
 </main>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-/* ══════════════════════════════════════════════════════
-   GLOBAL STATE
-══════════════════════════════════════════════════════ */
-let currentMode = null;
-let testRunning = false;
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rand = (a, b) => a + Math.random() * (b - a);
 
-/* LocalStorage helpers */
-const LS = {
-  get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+/* ── storage ── */
+const store = {
+  get(k, d = null) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-/* ══════════════════════════════════════════════════════
-   INIT
-══════════════════════════════════════════════════════ */
-function init() {
-  updateBestDisplay();
+/* ── config ── */
+const COLORS = { reaction: '#4fffb0', flick: '#ff4f6b', tracking: '#4fa8ff' };
+const OPTIONS = {
+  rounds:     { values: [5, 10, 20], fmt: v => v },
+  duration:   { values: [15, 30, 60], fmt: v => v + 's' },
+  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => v.toUpperCase() }
+};
+const MODE_OPTS = { reaction: ['rounds'], flick: ['duration', 'difficulty'], tracking: ['duration', 'difficulty'] };
+const settings = Object.assign({ rounds: 10, duration: 30, difficulty: 'normal' }, store.get('settings', {}));
+
+const FLICK = {
+  easy:   { r: [28, 42], life: [2200, 3200], count: 1 },
+  normal: { r: [18, 30], life: [1400, 2400], count: 2 },
+  hard:   { r: [12, 20], life: [800, 1600],  count: 3 }
+};
+const TRACK = {
+  easy:   { speed: 72,  r: 45 },
+  normal: { speed: 120, r: 35 },
+  hard:   { speed: 180, r: 25 }
+};
+
+const TIERS = {
+  // [threshold, name, label, class] — ordered best → worst
+  reaction: { low: true,  list: [[165,'MASTER','상위 1%','t-master'],[185,'DIAMOND','상위 5%','t-diamond'],[210,'PLATINUM','상위 15%','t-platinum'],[240,'GOLD','상위 35%','t-gold'],[280,'SILVER','상위 65%','t-silver']] },
+  flick:    { low: false, list: [[3.0,'MASTER','상위 1%','t-master'],[2.5,'DIAMOND','상위 5%','t-diamond'],[2.0,'PLATINUM','상위 15%','t-platinum'],[1.5,'GOLD','상위 35%','t-gold'],[1.0,'SILVER','상위 65%','t-silver']] },
+  tracking: { low: false, list: [[85,'MASTER','상위 1%','t-master'],[75,'DIAMOND','상위 5%','t-diamond'],[60,'PLATINUM','상위 15%','t-platinum'],[45,'GOLD','상위 35%','t-gold'],[30,'SILVER','상위 65%','t-silver']] }
+};
+function tierOf(mode, v) {
+  const t = TIERS[mode];
+  for (const [th, name, pct, cls] of t.list) if (t.low ? v <= th : v >= th) return { name, pct, cls };
+  return { name: 'BRONZE', pct: '하위 35%', cls: 't-bronze' };
 }
 
-function updateBestDisplay() {
-  const rb = LS.get('best_reaction');
-  const fb = LS.get('best_flick');
-  const tb = LS.get('best_tracking');
-  document.getElementById('best-reaction').textContent = rb ? rb.toFixed(1) + 'ms' : '—';
-  document.getElementById('best-flick').textContent    = fb !== null ? fb + '개' : '—';
-  document.getElementById('best-tracking').textContent = tb !== null ? tb + '%' : '—';
+/* ── state ── */
+let mode = null;
+let session = null; // active test: { stop() }
+
+/* ── screens ── */
+function show(name) {
+  for (const id of ['home', 'test', 'result']) $(id).classList.toggle('hidden', id !== name);
+  window.scrollTo(0, 0);
+}
+function setAccent(m) { document.documentElement.style.setProperty('--accent', COLORS[m] || COLORS.reaction); }
+
+let toastT;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ══════════════════════════════════════════════════════
-   MODE SELECTION
-══════════════════════════════════════════════════════ */
-function selectMode(mode) {
-  currentMode = mode;
-  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
-  document.getElementById('card-' + mode).classList.add('active');
+/* ── home ── */
+function renderBest() {
+  const r = store.get('best_reaction'), f = store.get('best_flick'), t = store.get('best_tracking');
+  $('best-reaction').textContent = r !== null ? r.toFixed(1) + 'ms' : '—';
+  $('best-flick').textContent    = f !== null ? f + '개' : '—';
+  $('best-tracking').textContent = t !== null ? t + '%' : '—';
+}
 
-  const sr = document.getElementById('settings-row');
-  sr.style.display = 'flex';
-
-  const sgRounds   = document.getElementById('sg-rounds');
-  const sgDuration = document.getElementById('sg-duration');
-  const sgDiff     = document.getElementById('sg-difficulty');
-  const btn        = document.getElementById('btn-start');
-
-  sgRounds.style.display   = 'none';
-  sgDuration.style.display = 'none';
-  sgDiff.style.display     = 'none';
-
-  if (mode === 'reaction') {
-    sgRounds.style.display = 'flex';
-    btn.className = 'btn-start';
-  } else if (mode === 'flick') {
-    sgDuration.style.display = 'flex';
-    sgDiff.style.display = 'flex';
-    btn.className = 'btn-start flick-btn';
-  } else if (mode === 'tracking') {
-    sgDuration.style.display = 'flex';
-    sgDiff.style.display = 'flex';
-    btn.className = 'btn-start tracking-btn';
+function renderSettings() {
+  for (const group of document.querySelectorAll('.seg-group')) {
+    const key = group.dataset.opt;
+    const visible = mode && MODE_OPTS[mode].includes(key);
+    group.classList.toggle('hidden', !visible);
+    const seg = group.querySelector('.seg');
+    seg.innerHTML = '';
+    for (const v of OPTIONS[key].values) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = OPTIONS[key].fmt(v);
+      b.setAttribute('aria-pressed', String(settings[key] === v));
+      b.onclick = () => { settings[key] = v; store.set('settings', settings); renderSettings(); };
+      seg.appendChild(b);
+    }
   }
 }
 
-/* ══════════════════════════════════════════════════════
-   START / STOP
-══════════════════════════════════════════════════════ */
-function startTest() {
-  if (!currentMode) return;
-  document.getElementById('home-area').classList.add('hidden');
-  document.getElementById('test-area').classList.add('visible');
-  document.getElementById('result-area').classList.remove('visible');
-  testRunning = true;
-
-  if (currentMode === 'reaction') startReaction();
-  else if (currentMode === 'flick') startFlick();
-  else if (currentMode === 'tracking') startTracking();
+function selectMode(m) {
+  mode = m; setAccent(m);
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('active', c.dataset.mode === m));
+  $('settings').classList.remove('hidden');
+  $('home-hint').classList.add('hidden');
+  renderSettings();
 }
 
-function stopTest() {
-  testRunning = false;
-  if (currentMode === 'reaction') stopReaction();
-  else if (currentMode === 'flick') stopFlick();
-  else if (currentMode === 'tracking') stopTracking();
-  showHome();
+document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => selectMode(c.dataset.mode)));
+$('btn-start').addEventListener('click', start);
+$('btn-stop').addEventListener('click', () => stop(true));
+$('btn-retry').addEventListener('click', start);
+$('btn-home').addEventListener('click', goHome);
+
+function goHome() { stop(false); renderBest(); show('home'); }
+
+function start() {
+  if (!mode) return;
+  stop(false);
+  setAccent(mode);
+  show('test');
+  $('view-reaction').classList.toggle('hidden', mode !== 'reaction');
+  $('view-canvas').classList.toggle('hidden', mode === 'reaction');
+  session = ({ reaction: reactionTest, flick: flickTest, tracking: trackingTest })[mode]();
 }
 
-function goHome() {
-  document.getElementById('result-area').classList.remove('visible');
-  showHome();
+function stop(toHome) {
+  if (session) { session.stop(); session = null; }
+  if (toHome) goHome();
 }
 
-function retryTest() {
-  document.getElementById('result-area').classList.remove('visible');
-  document.getElementById('test-area').classList.remove('visible');
-  startTest();
+function setHeader(title, stats) {
+  $('test-title').textContent = title;
+  $('test-stats').innerHTML = stats.map(([label, id, init, unit]) =>
+    `<div class="stat">${label} <b id="${id}">${init}</b>${unit || ''}</div>`).join('');
 }
+const setText = (id, v) => { const e = $(id); if (e) e.textContent = v; };
 
-function showHome() {
-  document.getElementById('home-area').classList.remove('hidden');
-  document.getElementById('test-area').classList.remove('visible');
-  testRunning = false;
-  updateBestDisplay();
-}
+/* ═════════════ ① REACTION ═════════════ */
+function reactionTest() {
+  const total = settings.rounds;
+  const box = $('reaction-box');
+  const results = [];
+  let state = 'idle', timer = 0, t0 = 0, alive = true;
 
-/* ══════════════════════════════════════════════════════
-   TOAST
-══════════════════════════════════════════════════════ */
-let toastTimer = null;
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
-}
+  setHeader('// 시각 반응 테스트', [['라운드', 'r-round', 0, ' / ' + total], ['평균', 'r-avg', '—', 'ms']]);
+  $('r-chips').innerHTML = '';
 
-/* ══════════════════════════════════════════════════════
-   ① REACTION TEST
-══════════════════════════════════════════════════════ */
-let reactionState = 'idle'; // idle | waiting | ready | result | finished
-let reactionTimer = null;
-let reactionStart = 0;
-let reactionResults = [];
-let reactionTotal = 10;
-let reactionCurrent = 0;
+  const ui = (s, label, time, hint) => {
+    state = s; box.dataset.s = s;
+    $('r-label').textContent = label;
+    $('r-time').textContent = time || '';
+    $('r-hint').textContent = hint || '';
+  };
 
-function startReaction() {
-  reactionTotal = parseInt(document.getElementById('sel-rounds').value);
-  reactionResults = [];
-  reactionCurrent = 0;
+  function next() {
+    if (!alive) return;
+    setText('r-round', results.length + 1);
+    ui('wait', '초록색이 되면 터치!', '', '기다리세요…');
+    timer = setTimeout(() => {
+      if (!alive) return;
+      ui('go', '지금!', '', '');
+      // 실제로 화면에 그려진 프레임 기준으로 시작 시각 기록
+      requestAnimationFrame(() => { if (state === 'go') t0 = performance.now(); });
+    }, rand(1500, 4500));
+  }
 
-  document.getElementById('reaction-test').style.display = 'block';
-  document.getElementById('flick-test').style.display = 'none';
-  document.getElementById('tracking-test').style.display = 'none';
-  document.getElementById('r-total').textContent = reactionTotal;
-  document.getElementById('r-history').innerHTML = '';
+  function press(ev) {
+    if (!alive) return;
+    const now = performance.now();
+    if (state === 'wait') {
+      clearTimeout(timer);
+      ui('early', '너무 빨랐습니다!', '', '잠시 후 다시 시작합니다');
+      timer = setTimeout(next, 1100);
+    } else if (state === 'go') {
+      if (!t0) return;
+      const ms = now - t0;
+      results.push(ms);
+      const avg = results.reduce((a, b) => a + b, 0) / results.length;
+      setText('r-avg', avg.toFixed(1));
+      const chip = document.createElement('div');
+      chip.className = 'chip'; chip.textContent = ms.toFixed(1) + 'ms';
+      $('r-chips').appendChild(chip);
+      const min = Math.min(...results);
+      [...$('r-chips').children].forEach((c, i) => c.classList.toggle('best', results[i] === min));
+      const done = results.length >= total;
+      ui(done ? 'done' : 'between', '반응 속도', ms.toFixed(1) + 'ms', done ? '' : '터치하여 계속');
+      $('r-time').style.color = ms < 200 ? 'var(--green)' : ms < 300 ? 'var(--amber)' : 'var(--red)';
+      if (done) timer = setTimeout(finish, 900);
+    } else if (state === 'between') {
+      next();
+    }
+  }
 
-  reactionNextRound();
-}
+  const onDown = (e) => { if (e.button > 0) return; e.preventDefault(); press(e); };
+  const onKey = (e) => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); press(e); } };
+  box.addEventListener('pointerdown', onDown);
+  document.addEventListener('keydown', onKey);
 
-function reactionNextRound() {
-  if (!testRunning) return;
-  reactionState = 'waiting';
-  const box = document.getElementById('reaction-box');
-  const label = document.getElementById('r-label');
-  const timeEl = document.getElementById('r-time');
-  const hint = document.getElementById('r-hint');
-
-  box.style.background = '#1a1a24';
-  box.style.cursor = 'pointer';
-  label.textContent = '잠깐 기다리세요...';
-  label.style.color = 'rgba(255,255,255,0.5)';
-  timeEl.style.display = 'none';
-  hint.textContent = '';
-
-  document.getElementById('r-round').textContent = reactionCurrent + 1;
-
-  const delay = 1500 + Math.random() * 3000;
-  reactionTimer = setTimeout(() => {
-    if (!testRunning || reactionState !== 'waiting') return;
-    reactionState = 'ready';
-    box.style.background = '#1a4a2a';
-    label.textContent = '지금 클릭!';
-    label.style.color = 'var(--accent)';
-    hint.textContent = '최대한 빠르게!';
-    // 렌더링 타이밍에 맞춰 더 정확한 시작 시간을 기록합니다.
-    requestAnimationFrame(() => {
-      reactionStart = performance.now();
+  function finish() {
+    if (!alive) return;
+    teardown();
+    const avg = results.reduce((a, b) => a + b, 0) / results.length;
+    const prev = store.get('best_reaction');
+    const isNew = prev === null || avg < prev;
+    if (isNew) store.set('best_reaction', avg);
+    showResult({
+      mode: 'reaction', name: '시각 반응 테스트', score: avg.toFixed(1), unit: 'ms', tier: tierOf('reaction', avg), isNew,
+      barPct: clamp(Math.round((400 - avg) / 300 * 100), 0, 100), barL: '빠름 (< 160ms)', barR: '느림 (> 400ms)',
+      metrics: [['AVERAGE', avg.toFixed(1) + 'ms', isNew], ['BEST', Math.min(...results).toFixed(1) + 'ms'],
+                ['WORST', Math.max(...results).toFixed(1) + 'ms'], ['SAMPLES', results.length + '회']]
     });
-  }, delay);
-}
-
-function reactionClick() {
-  if (!testRunning) return;
-  const now = performance.now();
-
-  if (reactionState === 'waiting') {
-    clearTimeout(reactionTimer);
-    reactionState = 'early';
-    const box = document.getElementById('reaction-box');
-    box.style.background = '#4a1a1a';
-    document.getElementById('r-label').textContent = '너무 빨랐습니다!';
-    document.getElementById('r-label').style.color = 'var(--accent2)';
-    document.getElementById('r-hint').textContent = '클릭하여 다시 시도';
-    setTimeout(() => { if (testRunning) reactionNextRound(); }, 1000);
-    return;
   }
-
-  if (reactionState === 'ready') {
-    const ms = now - reactionStart; // 반올림 제거 (정밀도 향상)
-    reactionState = 'result';
-    reactionCurrent++;
-    reactionResults.push(ms);
-
-    const box = document.getElementById('reaction-box');
-    box.style.background = '#12121e';
-    document.getElementById('r-label').textContent = '반응 속도';
-    document.getElementById('r-label').style.color = 'var(--accent)';
-    const timeEl = document.getElementById('r-time');
-    timeEl.style.display = 'block';
-    timeEl.textContent = ms.toFixed(1) + 'ms'; // 소수점 1자리 표기
-    timeEl.style.color = ms < 200 ? 'var(--accent)' : ms < 300 ? 'var(--accent4)' : 'var(--accent2)';
-    document.getElementById('r-hint').textContent = reactionCurrent < reactionTotal ? '클릭하여 계속' : '';
-
-    // avg
-    const avg = reactionResults.reduce((a,b)=>a+b,0)/reactionResults.length;
-    document.getElementById('r-avg').textContent = avg.toFixed(1);
-
-    // history chip
-    const hist = document.getElementById('r-history');
-    const min = Math.min(...reactionResults);
-    const chip = document.createElement('div');
-    chip.className = 'hist-chip' + (ms === min ? ' best' : '');
-    chip.textContent = ms.toFixed(1) + 'ms';
-    hist.appendChild(chip);
-
-    if (reactionCurrent >= reactionTotal) {
-      setTimeout(() => { if (testRunning) finishReaction(); }, 800);
-    } else {
-      reactionState = 'between';
-    }
-    return;
+  function teardown() {
+    alive = false; clearTimeout(timer);
+    box.removeEventListener('pointerdown', onDown);
+    document.removeEventListener('keydown', onKey);
+    box.dataset.s = ''; $('r-time').style.color = '';
   }
-
-  if (reactionState === 'between') {
-    reactionNextRound();
-  }
+  next();
+  return { stop: teardown };
 }
 
-function stopReaction() {
-  clearTimeout(reactionTimer);
-  reactionState = 'idle';
+/* ═════════════ canvas helpers ═════════════ */
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+const view = { w: 0, h: 0 };
+
+function fitCanvas() {
+  const w = canvas.parentElement.clientWidth;
+  const portrait = window.innerHeight > window.innerWidth;
+  const h = Math.round(clamp(portrait ? w * 1.0 : w * 0.55, 260, Math.min(480, window.innerHeight * 0.7)));
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const old = { w: view.w, h: view.h };
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  canvas.style.height = h + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  view.w = w; view.h = h;
+  return old;
 }
-
-function finishReaction() {
-  testRunning = false;
-  const avg = reactionResults.reduce((a,b)=>a+b,0)/reactionResults.length;
-  const best = Math.min(...reactionResults);
-  const worst = Math.max(...reactionResults);
-
-  // Save best (버그 수정: 기록이 없을 경우 null 확인)
-  const prevBest = LS.get('best_reaction');
-  const isNewBest = prevBest === null || avg < prevBest;
-  if (isNewBest) LS.set('best_reaction', avg);
-
-  // Tier (lower = better for reaction)
-  // avg ms -> percentile mapping
-  function reactionTier(ms) {
-    if (ms <= 165) return { tier: 'MASTER',   pct: '상위 1%',   cls: 'tier-master' };
-    if (ms <= 185) return { tier: 'DIAMOND',  pct: '상위 5%',   cls: 'tier-diamond' };
-    if (ms <= 210) return { tier: 'PLATINUM', pct: '상위 15%',  cls: 'tier-platinum' };
-    if (ms <= 240) return { tier: 'GOLD',     pct: '상위 35%',  cls: 'tier-gold' };
-    if (ms <= 280) return { tier: 'SILVER',   pct: '상위 65%',  cls: 'tier-silver' };
-    return             { tier: 'BRONZE',   pct: '하위 35%',  cls: 'tier-bronze' };
-  }
-
-  const t = reactionTier(avg);
-  const barPct = Math.max(0, Math.min(100, Math.round((400 - avg) / 300 * 100)));
-
-  showResult({
-    modeName: '시각 반응 테스트',
-    score: avg.toFixed(1),
-    unit: 'ms',
-    scoreClass: 'reaction-color',
-    tier: t,
-    isNewBest,
-    barPct,
-    barClass: 'reaction-fill',
-    metrics: [
-      { label: 'AVERAGE', value: avg.toFixed(1) + 'ms', new: isNewBest },
-      { label: 'BEST',    value: best.toFixed(1) + 'ms' },
-      { label: 'WORST',   value: worst.toFixed(1) + 'ms' },
-      { label: 'SAMPLES', value: reactionResults.length + '회' },
-    ],
-    barLabel: { left: '빠름 (< 160ms)', right: '느림 (> 400ms)' }
-  });
+function pointerPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (view.w / r.width), y: (e.clientY - r.top) * (view.h / r.height) };
 }
-
-/* ══════════════════════════════════════════════════════
-   ② FLICK AIM TEST
-══════════════════════════════════════════════════════ */
-let flickCanvas, flickCtx;
-let flickAnimId = null;
-let flickRunning = false;
-let flickTargets = [];
-let flickHits = 0;
-let flickMisses = 0;
-let flickDuration = 30;
-let flickEndTime = 0;
-let flickDifficulty = 'normal';
-let flickCountdownVal = 3;
-let flickCountdownTimer = null;
-let flickParticles = [];
-
-const FLICK_DIFFICULTY = {
-  easy:   { minR: 28, maxR: 42, minLife: 2200, maxLife: 3200 },
-  normal: { minR: 18, maxR: 30, minLife: 1400, maxLife: 2400 },
-  hard:   { minR: 12, maxR: 20, minLife: 800,  maxLife: 1600 },
-};
-
-function startFlick() {
-  flickDuration   = parseInt(document.getElementById('sel-duration').value);
-  flickDifficulty = document.getElementById('sel-difficulty').value;
-  flickHits = 0; flickMisses = 0;
-  flickTargets = []; flickParticles = [];
-
-  document.getElementById('reaction-test').style.display  = 'none';
-  document.getElementById('flick-test').style.display     = 'block';
-  document.getElementById('tracking-test').style.display  = 'none';
-
-  document.getElementById('f-hits').textContent  = '0';
-  document.getElementById('f-total').textContent = '0';
-  document.getElementById('f-acc').textContent   = '—';
-  document.getElementById('f-time').textContent  = '00:' + String(flickDuration).padStart(2,'0');
-
-  flickCanvas = document.getElementById('flick-canvas');
-  resizeFlickCanvas();
-  flickCtx = flickCanvas.getContext('2d');
-
-  // click 대신 pointerdown 이벤트 사용 (모바일 지연 제거)
-  flickCanvas.addEventListener('pointerdown', flickCanvasClick);
-  window.addEventListener('resize', resizeFlickCanvas);
-
-  // Countdown
-  flickRunning = false;
-  flickCountdownVal = 3;
-  const overlay = document.getElementById('flick-countdown');
-  overlay.textContent = '3';
-  overlay.classList.add('visible');
-
-  flickCountdownTimer = setInterval(() => {
-    flickCountdownVal--;
-    if (flickCountdownVal <= 0) {
-      clearInterval(flickCountdownTimer);
-      overlay.classList.remove('visible');
-      flickRunning = true;
-      flickEndTime = performance.now() + flickDuration * 1000;
-      spawnFlickTarget();
-      flickLoop();
-    } else {
-      overlay.textContent = flickCountdownVal;
-    }
-  }, 900);
-}
-
-function resizeFlickCanvas() {
-  if (!flickCanvas) return;
-  const w = flickCanvas.parentElement.clientWidth;
-  const h = Math.min(w * 0.55, 420);
-  flickCanvas.width  = w;
-  flickCanvas.height = h;
-  flickCanvas.style.height = h + 'px';
-}
-
-function spawnFlickTarget() {
-  if (!flickRunning) return;
-  const cfg = FLICK_DIFFICULTY[flickDifficulty];
-  const r   = cfg.minR + Math.random() * (cfg.maxR - cfg.minR);
-  const pad = r + 8;
-  const x   = pad + Math.random() * (flickCanvas.width  - 2 * pad);
-  const y   = pad + Math.random() * (flickCanvas.height - 2 * pad);
-  const life = cfg.minLife + Math.random() * (cfg.maxLife - cfg.minLife);
-  flickTargets.push({ x, y, r, born: performance.now(), life, pulse: 0 });
-}
-
-function flickCanvasClick(e) {
-  if (!flickRunning) return;
-  const rect = flickCanvas.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) * (flickCanvas.width / rect.width);
-  const my = (e.clientY - rect.top)  * (flickCanvas.height / rect.height);
-
-  let hit = false;
-  flickTargets = flickTargets.filter(t => {
-    const d = Math.hypot(mx - t.x, my - t.y);
-    if (d <= t.r + 4 && !hit) {
-      hit = true;
-      flickHits++;
-      // Particle burst
-      for (let i = 0; i < 12; i++) {
-        const angle = (i / 12) * Math.PI * 2;
-        const speed = 2 + Math.random() * 3;
-        flickParticles.push({
-          x: t.x, y: t.y,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          life: 1, color: '#ff4f6b'
-        });
-      }
-      return false;
-    }
-    return true;
-  });
-
-  if (!hit) {
-    flickMisses++;
-    // Miss particle
-    flickParticles.push({ x: mx, y: my, vx: 0, vy: 0, life: 1, color: '#6b6b80', miss: true });
-  }
-
-  updateFlickUI();
-  if (hit) spawnFlickTarget();
-}
-
-function updateFlickUI() {
-  const total = flickHits + flickMisses;
-  document.getElementById('f-hits').textContent  = flickHits;
-  document.getElementById('f-total').textContent = total;
-  document.getElementById('f-acc').textContent   = total ? Math.round(flickHits/total*100) : '—';
-}
-
-function flickLoop() {
-  if (!flickRunning && !flickAnimId) return;
-  flickAnimId = requestAnimationFrame(flickLoop);
-
-  const now = performance.now();
-  const remaining = Math.max(0, (flickEndTime - now) / 1000);
-  const secs = Math.floor(remaining);
-  const ms   = Math.floor((remaining - secs) * 100);
-  document.getElementById('f-time').textContent =
-    '0' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2,'0');
-
-  // Remove expired targets
-  const prevLen = flickTargets.length;
-  flickTargets = flickTargets.filter(t => (now - t.born) < t.life);
-  if (prevLen > flickTargets.length) {
-    flickMisses += prevLen - flickTargets.length;
-    updateFlickUI();
-  }
-  // Ensure at least 1 target
-  if (flickTargets.length === 0 && flickRunning) spawnFlickTarget();
-  // Add extra targets on hard
-  if (flickDifficulty === 'hard' && flickTargets.length < 3 && flickRunning) spawnFlickTarget();
-  if (flickDifficulty === 'normal' && flickTargets.length < 2 && flickRunning) spawnFlickTarget();
-
-  drawFlick(now);
-
-  if (remaining <= 0 && flickRunning) {
-    flickRunning = false;
-    cancelAnimationFrame(flickAnimId);
-    flickAnimId = null;
-    finishFlick();
-  }
-}
-
-function drawFlick(now) {
-  const ctx = flickCtx;
-  const W = flickCanvas.width, H = flickCanvas.height;
-  ctx.clearRect(0, 0, W, H);
-
-  // Background
-  ctx.fillStyle = '#111118';
-  ctx.fillRect(0, 0, W, H);
-
-  // Grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-
-  // Particles
-  flickParticles = flickParticles.filter(p => p.life > 0);
-  for (const p of flickParticles) {
-    ctx.globalAlpha = p.life;
-    if (p.miss) {
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
-      ctx.fill();
-    }
-    p.x += p.vx; p.y += p.vy;
-    p.life -= 0.05;
-  }
+function drawBase(color, fraction) {
+  const { w, h } = view;
   ctx.globalAlpha = 1;
-
-  // Targets
-  for (const t of flickTargets) {
-    const age = (now - t.born) / t.life;
-    const fadeOut = age > 0.75 ? 1 - (age - 0.75) / 0.25 : 1;
-    const pulse = Math.sin(now * 0.005) * 0.12 + 0.88;
-
-    // Outer ring
-    ctx.globalAlpha = fadeOut * 0.3;
-    ctx.strokeStyle = '#ff4f6b';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r * (1.3 + pulse * 0.15), 0, Math.PI*2);
-    ctx.stroke();
-
-    // Glow
-    const grd = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, t.r);
-    grd.addColorStop(0, 'rgba(255,79,107,0.5)');
-    grd.addColorStop(0.6, 'rgba(255,79,107,0.2)');
-    grd.addColorStop(1, 'rgba(255,79,107,0)');
-    ctx.globalAlpha = fadeOut;
-    ctx.fillStyle = grd;
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r, 0, Math.PI*2);
-    ctx.fill();
-
-    // Main circle
-    ctx.globalAlpha = fadeOut;
-    ctx.fillStyle = '#ff4f6b';
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r * 0.55, 0, Math.PI*2);
-    ctx.fill();
-
-    // Crosshair
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = fadeOut * 0.8;
-    const cl = t.r * 0.35;
-    ctx.beginPath();
-    ctx.moveTo(t.x - cl, t.y); ctx.lineTo(t.x + cl, t.y);
-    ctx.moveTo(t.x, t.y - cl); ctx.lineTo(t.x, t.y + cl);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-
-  // Time bar
-  const timeLeft = Math.max(0, flickEndTime - now);
-  const barW = (timeLeft / (flickDuration * 1000)) * W;
-  ctx.fillStyle = 'rgba(255,79,107,0.25)';
-  ctx.fillRect(0, H - 4, W, 4);
-  ctx.fillStyle = '#ff4f6b';
-  ctx.fillRect(0, H - 4, barW, 4);
-}
-
-function stopFlick() {
-  flickRunning = false;
-  clearInterval(flickCountdownTimer);
-  if (flickAnimId) { cancelAnimationFrame(flickAnimId); flickAnimId = null; }
-  flickCanvas && flickCanvas.removeEventListener('pointerdown', flickCanvasClick);
-  window.removeEventListener('resize', resizeFlickCanvas);
-}
-
-function finishFlick() {
-  flickCanvas.removeEventListener('pointerdown', flickCanvasClick);
-  window.removeEventListener('resize', resizeFlickCanvas);
-
-  const total = flickHits + flickMisses;
-  const acc   = total ? Math.round(flickHits / total * 100) : 0;
-  const hps   = +(flickHits / flickDuration).toFixed(2);
-
-  // Save best (Hit 수 기반으로 변경)
-  const prevBest = LS.get('best_flick');
-  const isNewBest = prevBest === null || flickHits > prevBest;
-  if (isNewBest) LS.set('best_flick', flickHits);
-
-  // Tier를 HPS(초당 타격수) 기반으로 측정하여 시간 설정이 달라도 공정하게 처리
-  function flickTier(h) {
-    if (h >= 3.0) return { tier: 'MASTER',   pct: '상위 1%',  cls: 'tier-master' };
-    if (h >= 2.5) return { tier: 'DIAMOND',  pct: '상위 5%',  cls: 'tier-diamond' };
-    if (h >= 2.0) return { tier: 'PLATINUM', pct: '상위 15%', cls: 'tier-platinum' };
-    if (h >= 1.5) return { tier: 'GOLD',     pct: '상위 35%', cls: 'tier-gold' };
-    if (h >= 1.0) return { tier: 'SILVER',   pct: '상위 65%', cls: 'tier-silver' };
-    return             { tier: 'BRONZE',   pct: '하위 35%', cls: 'tier-bronze' };
-  }
-
-  const t = flickTier(hps);
-  const barPct = Math.min(100, (hps / 3.5) * 100);
-
-  showResult({
-    modeName: '플릭 에임 테스트',
-    score: flickHits,
-    unit: '개',
-    scoreClass: 'flick-color',
-    tier: t,
-    isNewBest,
-    barPct: barPct,
-    barClass: 'flick-fill',
-    metrics: [
-      { label: 'HITS',     value: flickHits + '개', new: isNewBest },
-      { label: 'ACCURACY', value: acc + '%' },
-      { label: 'MISSES',   value: flickMisses + '회' },
-      { label: 'HIT/SEC',  value: hps + '/s' },
-    ],
-    barLabel: { left: '느림', right: '빠름 (3.5+ HPS)' }
-  });
-}
-
-/* ══════════════════════════════════════════════════════
-   ③ TRACKING TEST
-══════════════════════════════════════════════════════ */
-let trackCanvas, trackCtx;
-let trackAnimId = null;
-let trackRunning = false;
-let trackDuration = 30;
-let trackEndTime = 0;
-let trackOnTarget = 0;
-let trackTotal    = 0;
-let trackDifficulty = 'normal';
-let trackCountdownVal = 3;
-let trackCountdownTimer = null;
-
-// 각도와 목표 각도를 추가하여 부드러운 회전을 구현합니다.
-let trackTarget = { x: 0, y: 0, r: 30, vx: 0, vy: 0, angle: 0, targetAngle: 0, speed: 0 };
-let trackMouse  = { x: -999, y: -999 };
-let trackOnNow  = false;
-let trackTrail  = [];
-
-// 트래킹 난이도: 떨림(wobble)을 시각적 효과 수준으로 낮추고 속도 안정화
-const TRACK_DIFFICULTY = {
-  easy:   { speed: 1.2, r: 45, wobble: 0.005 },
-  normal: { speed: 2.0, r: 35, wobble: 0.010 },
-  hard:   { speed: 3.0, r: 25, wobble: 0.015 },
-};
-
-function startTracking() {
-  trackDuration   = parseInt(document.getElementById('sel-duration').value);
-  trackDifficulty = document.getElementById('sel-difficulty').value;
-  trackOnTarget = 0; trackTotal = 0;
-  trackTrail = [];
-
-  document.getElementById('reaction-test').style.display  = 'none';
-  document.getElementById('flick-test').style.display     = 'none';
-  document.getElementById('tracking-test').style.display  = 'block';
-
-  document.getElementById('t-pct').textContent = '0';
-  document.getElementById('t-time').textContent = '00:' + String(trackDuration).padStart(2,'0');
-
-  // Progress dots
-  const dots = document.getElementById('t-dots');
-  dots.innerHTML = '';
-
-  trackCanvas = document.getElementById('tracking-canvas');
-  resizeTrackCanvas();
-  trackCtx = trackCanvas.getContext('2d');
-
-  const cfg = TRACK_DIFFICULTY[trackDifficulty];
-  trackTarget.r  = cfg.r;
-  trackTarget.x  = trackCanvas.width  / 2;
-  trackTarget.y  = trackCanvas.height / 2;
-
-  // 초기 각도 설정
-  trackTarget.angle = Math.random() * Math.PI * 2;
-  trackTarget.targetAngle = trackTarget.angle;
-  trackTarget.speed = cfg.speed;
-
-  // pointer 이벤트로 마우스와 터치를 통합 처리
-  trackCanvas.addEventListener('pointerdown', trackPointerMove);
-  trackCanvas.addEventListener('pointermove', trackPointerMove);
-  window.addEventListener('resize', resizeTrackCanvas);
-
-  // Countdown
-  trackRunning = false;
-  trackCountdownVal = 3;
-  const overlay = document.getElementById('tracking-countdown');
-  overlay.textContent = '3';
-  overlay.classList.add('visible');
-
-  trackCountdownTimer = setInterval(() => {
-    trackCountdownVal--;
-    if (trackCountdownVal <= 0) {
-      clearInterval(trackCountdownTimer);
-      overlay.classList.remove('visible');
-      trackRunning = true;
-      trackEndTime = performance.now() + trackDuration * 1000;
-      trackLoop();
-    } else {
-      overlay.textContent = trackCountdownVal;
-    }
-  }, 900);
-}
-
-function resizeTrackCanvas() {
-  if (!trackCanvas) return;
-  const w = trackCanvas.parentElement.clientWidth;
-  const h = Math.min(w * 0.55, 420);
-  trackCanvas.width  = w;
-  trackCanvas.height = h;
-  trackCanvas.style.height = h + 'px';
-}
-
-// 터치와 마우스를 하나로 처리하는 pointer 이벤트 함수
-function trackPointerMove(e) {
-  e.preventDefault();
-  const rect = trackCanvas.getBoundingClientRect();
-  trackMouse.x = (e.clientX - rect.left) * (trackCanvas.width  / rect.width);
-  trackMouse.y = (e.clientY - rect.top)  * (trackCanvas.height / rect.height);
-}
-
-let trackLastTime = 0;
-let trackWobbleT  = 0;
-
-function trackLoop(ts) {
-  if (!trackRunning && !trackAnimId) return;
-  trackAnimId = requestAnimationFrame(trackLoop);
-  const now = performance.now();
-  const dt  = Math.min(now - (trackLastTime || now), 50);
-  trackLastTime = now;
-  trackWobbleT += dt * 0.001;
-
-  const remaining = Math.max(0, (trackEndTime - now) / 1000);
-  document.getElementById('t-time').textContent =
-    '0' + Math.floor(remaining / 60) + ':' + String(Math.floor(remaining) % 60).padStart(2,'0');
-
-  const cfg = TRACK_DIFFICULTY[trackDifficulty];
-
-  // 1. 부드러운 방향 전환 로직 (Smooth Steering)
-  if (Math.random() < 0.02) { 
-    // 간헐적으로 새로운 목표 각도를 설정 (±90도 이내로 제한하여 자연스럽게)
-    trackTarget.targetAngle += (Math.random() - 0.5) * Math.PI;
-  }
-  // 현재 각도가 목표 각도를 향해 부드럽게(Lerp) 따라가도록 함
-  trackTarget.angle += (trackTarget.targetAngle - trackTarget.angle) * 0.05;
-
-  trackTarget.vx = Math.cos(trackTarget.angle) * trackTarget.speed;
-  trackTarget.vy = Math.sin(trackTarget.angle) * trackTarget.speed;
-
-  // Move target (wobble은 아주 살짝만 유지)
-  const wobbleX = Math.sin(trackWobbleT * 2.3) * cfg.wobble * trackCanvas.width;
-  const wobbleY = Math.cos(trackWobbleT * 1.7) * cfg.wobble * trackCanvas.height;
-
-  trackTarget.x += trackTarget.vx + wobbleX * dt * 0.1;
-  trackTarget.y += trackTarget.vy + wobbleY * dt * 0.1;
-
-  // Bounce (벽에 부딪혔을 때 각도 업데이트)
-  let bounced = false;
-  if (trackTarget.x - trackTarget.r < 0)   { trackTarget.x = trackTarget.r; trackTarget.vx =  Math.abs(trackTarget.vx); bounced = true; }
-  if (trackTarget.x + trackTarget.r > trackCanvas.width)  { trackTarget.x = trackCanvas.width  - trackTarget.r; trackTarget.vx = -Math.abs(trackTarget.vx); bounced = true; }
-  if (trackTarget.y - trackTarget.r < 0)   { trackTarget.y = trackTarget.r; trackTarget.vy =  Math.abs(trackTarget.vy); bounced = true; }
-  if (trackTarget.y + trackTarget.r > trackCanvas.height) { trackTarget.y = trackCanvas.height - trackTarget.r; trackTarget.vy = -Math.abs(trackTarget.vy); bounced = true; }
-
-  if (bounced) {
-    trackTarget.angle = Math.atan2(trackTarget.vy, trackTarget.vx);
-    trackTarget.targetAngle = trackTarget.angle;
-  }
-
-  // Trail
-  trackTrail.push({ x: trackTarget.x, y: trackTarget.y, a: 1 });
-  if (trackTrail.length > 20) trackTrail.shift();
-
-  // Check on target (실제 크기보다 판정 범위 20% 확대하여 난이도 완화)
-  const dist = Math.hypot(trackMouse.x - trackTarget.x, trackMouse.y - trackTarget.y);
-  const hitRadius = trackTarget.r * 1.2; 
-  trackOnNow = dist <= hitRadius;
-
-  if (trackRunning) {
-    trackTotal++;
-    if (trackOnNow) trackOnTarget++;
-  }
-
-  const pct = trackTotal ? Math.round(trackOnTarget / trackTotal * 100) : 0;
-  document.getElementById('t-pct').textContent = pct;
-
-  drawTracking(now);
-
-  if (remaining <= 0 && trackRunning) {
-    trackRunning = false;
-    cancelAnimationFrame(trackAnimId);
-    trackAnimId = null;
-    finishTracking();
-  }
-}
-
-function drawTracking(now) {
-  const ctx = trackCtx;
-  const W = trackCanvas.width, H = trackCanvas.height;
-  ctx.clearRect(0, 0, W, H);
-
-  ctx.fillStyle = '#111118';
-  ctx.fillRect(0, 0, W, H);
-
-  // Grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-
-  // Trail
-  for (let i = 0; i < trackTrail.length; i++) {
-    const t = trackTrail[i];
-    const alpha = (i / trackTrail.length) * 0.15;
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#4fa8ff';
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, trackTarget.r * 0.3 * (i / trackTrail.length), 0, Math.PI*2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  // Target glow
-  const isOn = trackOnNow;
-  const glowColor = isOn ? '#4fffb0' : '#4fa8ff';
-  const grd = trackCtx.createRadialGradient(
-    trackTarget.x, trackTarget.y, 0,
-    trackTarget.x, trackTarget.y, trackTarget.r * 1.6
-  );
-  grd.addColorStop(0, isOn ? 'rgba(79,255,176,0.25)' : 'rgba(79,168,255,0.18)');
-  grd.addColorStop(1, 'transparent');
-  ctx.fillStyle = grd;
+  ctx.fillStyle = '#111118'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(trackTarget.x, trackTarget.y, trackTarget.r * 1.6, 0, Math.PI*2);
-  ctx.fill();
-
-  // Target ring
-  ctx.strokeStyle = glowColor;
-  ctx.lineWidth = isOn ? 2.5 : 1.5;
-  ctx.globalAlpha = isOn ? 1 : 0.6;
-  ctx.beginPath();
-  ctx.arc(trackTarget.x, trackTarget.y, trackTarget.r, 0, Math.PI*2);
+  for (let x = 0; x < w; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+  for (let y = 0; y < h; y += 40) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
   ctx.stroke();
+  // time bar
+  ctx.globalAlpha = .25; ctx.fillStyle = color; ctx.fillRect(0, h - 4, w, 4);
+  ctx.globalAlpha = 1;  ctx.fillRect(0, h - 4, w * clamp(fraction, 0, 1), 4);
+}
+const clock = (s) => { s = Math.ceil(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
-  // Inner fill
-  ctx.fillStyle = isOn ? 'rgba(79,255,176,0.15)' : 'rgba(79,168,255,0.08)';
-  ctx.beginPath();
-  ctx.arc(trackTarget.x, trackTarget.y, trackTarget.r, 0, Math.PI*2);
-  ctx.fill();
+/* countdown → run(); returns cancel fn */
+function countdown(run) {
+  const el = $('countdown');
+  let n = 3, id = 0;
+  el.textContent = n; el.classList.remove('off');
+  id = setInterval(() => {
+    n--;
+    if (n <= 0) { clearInterval(id); el.classList.add('off'); run(); }
+    else el.textContent = n;
+  }, 800);
+  return () => { clearInterval(id); el.classList.add('off'); };
+}
 
-  // Center dot
-  ctx.fillStyle = glowColor;
-  ctx.globalAlpha = 1;
-  ctx.beginPath();
-  ctx.arc(trackTarget.x, trackTarget.y, 4, 0, Math.PI*2);
-  ctx.fill();
+/* shared frame loop */
+function loop(fn) {
+  let id = 0, last = performance.now(), on = true;
+  const tick = (now) => {
+    if (!on) return;
+    id = requestAnimationFrame(tick);
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    fn(now, dt);
+  };
+  id = requestAnimationFrame(tick);
+  return () => { on = false; cancelAnimationFrame(id); };
+}
 
-  // Crosshair
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-  ctx.lineWidth = 1;
-  const cl = trackTarget.r * 0.5;
-  ctx.beginPath();
-  ctx.moveTo(trackTarget.x - cl, trackTarget.y); ctx.lineTo(trackTarget.x + cl, trackTarget.y);
-  ctx.moveTo(trackTarget.x, trackTarget.y - cl); ctx.lineTo(trackTarget.x, trackTarget.y + cl);
-  ctx.stroke();
+/* ═════════════ ② FLICK ═════════════ */
+function flickTest() {
+  const cfg = FLICK[settings.difficulty], duration = settings.duration;
+  let targets = [], particles = [], hits = 0, misses = 0, endAt = 0, running = false, alive = true;
+  let cancelCd = () => {}, cancelLoop = () => {};
+  const color = COLORS.flick;
 
-  // Mouse cursor
-  if (trackMouse.x > 0) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.7;
-    ctx.beginPath();
-    ctx.arc(trackMouse.x, trackMouse.y, 5, 0, Math.PI*2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(trackMouse.x - 10, trackMouse.y); ctx.lineTo(trackMouse.x + 10, trackMouse.y);
-    ctx.moveTo(trackMouse.x, trackMouse.y - 10); ctx.lineTo(trackMouse.x, trackMouse.y + 10);
-    ctx.stroke();
+  setHeader('// 플릭 에임 테스트', [['HIT', 'f-hits', 0, ''], ['시간', 'f-time', clock(duration), ''], ['명중률', 'f-acc', '—', '%']]);
+  fitCanvas(); drawBase(color, 1);
+
+  const onResize = () => {
+    const o = fitCanvas();
+    if (o.w) for (const t of targets) { t.x *= view.w / o.w; t.y *= view.h / o.h; }
+    if (!running) drawBase(color, 1);
+  };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  function spawn() {
+    const r = rand(...cfg.r) * (view.w < 500 ? 1.15 : 1), pad = r + 8;
+    targets.push({ x: rand(pad, view.w - pad), y: rand(pad, view.h - pad - 4), r, born: performance.now(), life: rand(...cfg.life) });
   }
-  ctx.globalAlpha = 1;
-
-  // Time bar
-  const timeLeft = Math.max(0, trackEndTime - now);
-  const barW = (timeLeft / (trackDuration * 1000)) * W;
-  ctx.fillStyle = 'rgba(79,168,255,0.25)';
-  ctx.fillRect(0, H - 4, W, 4);
-  ctx.fillStyle = '#4fa8ff';
-  ctx.fillRect(0, H - 4, barW, 4);
-}
-
-function stopTracking() {
-  trackRunning = false;
-  clearInterval(trackCountdownTimer);
-  if (trackAnimId) { cancelAnimationFrame(trackAnimId); trackAnimId = null; }
-  trackCanvas && trackCanvas.removeEventListener('pointerdown', trackPointerMove);
-  trackCanvas && trackCanvas.removeEventListener('pointermove', trackPointerMove);
-  window.removeEventListener('resize', resizeTrackCanvas);
-}
-
-function finishTracking() {
-  trackCanvas.removeEventListener('pointerdown', trackPointerMove);
-  trackCanvas.removeEventListener('pointermove', trackPointerMove);
-  window.removeEventListener('resize', resizeTrackCanvas);
-
-  const pct = trackTotal ? Math.round(trackOnTarget / trackTotal * 100) : 0;
-
-  // Save best (버그 수정: 기록이 없을 경우 null 확인)
-  const prevBest = LS.get('best_tracking');
-  const isNewBest = prevBest === null || pct > prevBest;
-  if (isNewBest) LS.set('best_tracking', pct);
-
-  function trackTier(p) {
-    if (p >= 85) return { tier: 'MASTER',   pct: '상위 1%',  cls: 'tier-master' };
-    if (p >= 75) return { tier: 'DIAMOND',  pct: '상위 5%',  cls: 'tier-diamond' };
-    if (p >= 60) return { tier: 'PLATINUM', pct: '상위 15%', cls: 'tier-platinum' };
-    if (p >= 45) return { tier: 'GOLD',     pct: '상위 35%', cls: 'tier-gold' };
-    if (p >= 30) return { tier: 'SILVER',   pct: '상위 65%', cls: 'tier-silver' };
-    return             { tier: 'BRONZE',   pct: '하위 35%', cls: 'tier-bronze' };
+  function updateUI() {
+    const n = hits + misses;
+    setText('f-hits', hits); setText('f-acc', n ? Math.round(hits / n * 100) : '—');
   }
 
-  const t = trackTier(pct);
-
-  showResult({
-    modeName: '트래킹 테스트',
-    score: pct,
-    unit: '%',
-    scoreClass: 'tracking-color',
-    tier: t,
-    isNewBest,
-    barPct: pct,
-    barClass: 'tracking-fill',
-    metrics: [
-      { label: 'TRACKING', value: pct + '%', new: isNewBest },
-      { label: 'ON TARGET', value: Math.round(trackOnTarget / 60) + 's' },
-      { label: 'DURATION', value: trackDuration + 's' },
-      { label: 'DIFFICULTY', value: trackDifficulty.toUpperCase() },
-    ],
-    barLabel: { left: '0%', right: '100%' }
-  });
-}
-
-/* ══════════════════════════════════════════════════════
-   SHOW RESULT
-══════════════════════════════════════════════════════ */
-function showResult(data) {
-  testRunning = false;
-  document.getElementById('test-area').classList.remove('visible');
-  document.getElementById('home-area').classList.add('hidden');
-  document.getElementById('result-area').classList.add('visible');
-
-  if (data.isNewBest) showToast('🏆 신기록 달성!');
-
-  const card = document.getElementById('result-card');
-
-  const metricsHTML = data.metrics.map(m => `
-    <div class="result-metric">
-      <div class="metric-label">${m.label}</div>
-      <div class="metric-value">${m.value}${m.new ? '<span class="metric-new">NEW</span>' : ''}</div>
-    </div>
-  `).join('');
-
-  card.innerHTML = `
-    <div class="result-header">
-      <div>
-        <div class="result-mode-name">${data.modeName}</div>
-        <div class="result-score ${data.scoreClass}">
-          ${data.score}<span class="result-unit">${data.unit}</span>
-        </div>
-      </div>
-      <div class="tier-badge">
-        <div class="tier-name ${data.tier.cls}">${data.tier.tier}</div>
-        <div class="tier-percentile">${data.tier.pct}</div>
-      </div>
-    </div>
-    <div class="result-grid">${metricsHTML}</div>
-    <div class="result-bar-wrap">
-      <div class="result-bar-label">
-        <span>${data.barLabel.left}</span>
-        <span>${data.barLabel.right}</span>
-      </div>
-      <div class="result-bar-bg">
-        <div class="result-bar-fill ${data.barClass}" id="result-bar" style="width:0%"></div>
-      </div>
-    </div>
-  `;
-
-  setTimeout(() => {
-    const bar = document.getElementById('result-bar');
-    if (bar) bar.style.width = data.barPct + '%';
-  }, 100);
-
-  updateBestDisplay();
-}
-
-/* ══════════════════════════════════════════════════════
-   KEYBOARD SHORTCUT
-══════════════════════════════════════════════════════ */
-document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && currentMode === 'reaction') {
+  function onDown(e) {
+    if (!running) return;
     e.preventDefault();
-    reactionClick();
+    const p = pointerPos(e), slop = e.pointerType === 'touch' ? 10 : 4;
+    let idx = -1, best = Infinity;
+    targets.forEach((t, i) => { const d = Math.hypot(p.x - t.x, p.y - t.y); if (d <= t.r + slop && d < best) { best = d; idx = i; } });
+    if (idx >= 0) {
+      const t = targets.splice(idx, 1)[0];
+      hits++;
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2, s = rand(40, 200);
+        particles.push({ x: t.x, y: t.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: color });
+      }
+    } else {
+      misses++;
+      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#7b7b92', miss: true });
+    }
+    updateUI();
   }
-  if (e.code === 'Escape' && testRunning) {
-    stopTest();
+  canvas.addEventListener('pointerdown', onDown);
+
+  function frame(now, dt) {
+    const remain = (endAt - now) / 1000;
+    setText('f-time', clock(Math.max(0, remain)));
+
+    const before = targets.length;
+    targets = targets.filter(t => now - t.born < t.life);
+    if (targets.length < before) { misses += before - targets.length; updateUI(); }
+    while (targets.length < cfg.count) spawn();
+
+    drawBase(color, remain * 1000 / (duration * 1000));
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.miss ? 3 : 2, 0, 7); ctx.fill();
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 3;
+    }
+    particles = particles.filter(p => p.life > 0);
+
+    for (const t of targets) {
+      const age = (now - t.born) / t.life;
+      const fade = age > .75 ? 1 - (age - .75) / .25 : 1;
+      const pulse = Math.sin(now * .005) * .12 + .88;
+      ctx.globalAlpha = fade * .3; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(t.x, t.y, t.r * (1.3 + pulse * .15), 0, 7); ctx.stroke();
+      const g = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, t.r);
+      g.addColorStop(0, 'rgba(255,79,107,.5)'); g.addColorStop(.6, 'rgba(255,79,107,.2)'); g.addColorStop(1, 'rgba(255,79,107,0)');
+      ctx.globalAlpha = fade; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, 7); ctx.fill();
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(t.x, t.y, t.r * .55, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.globalAlpha = fade * .8;
+      const c = t.r * .35;
+      ctx.beginPath(); ctx.moveTo(t.x - c, t.y); ctx.lineTo(t.x + c, t.y); ctx.moveTo(t.x, t.y - c); ctx.lineTo(t.x, t.y + c); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    if (remain <= 0) finish();
   }
+
+  cancelCd = countdown(() => {
+    running = true; endAt = performance.now() + duration * 1000;
+    targets = [];
+    cancelLoop = loop(frame);
+  });
+
+  function teardown() {
+    alive = false; running = false; cancelCd(); cancelLoop();
+    canvas.removeEventListener('pointerdown', onDown);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('orientationchange', onResize);
+  }
+  function finish() {
+    if (!alive) return;
+    teardown();
+    const n = hits + misses, acc = n ? Math.round(hits / n * 100) : 0, hps = +(hits / duration).toFixed(2);
+    const prev = store.get('best_flick'), isNew = prev === null || hits > prev;
+    if (isNew) store.set('best_flick', hits);
+    showResult({
+      mode: 'flick', name: '플릭 에임 테스트', score: hits, unit: '개', tier: tierOf('flick', hps), isNew,
+      barPct: Math.min(100, hps / 3.5 * 100), barL: '느림', barR: '빠름 (3.5+ HPS)',
+      metrics: [['HITS', hits + '개', isNew], ['ACCURACY', acc + '%'], ['MISSES', misses + '회'], ['HIT/SEC', hps + '/s']]
+    });
+  }
+  return { stop: teardown };
+}
+
+/* ═════════════ ③ TRACKING ═════════════ */
+function trackingTest() {
+  const cfg = TRACK[settings.difficulty], duration = settings.duration;
+  const color = COLORS.tracking;
+  const tg = { x: 0, y: 0, angle: Math.random() * Math.PI * 2, want: 0, r: cfg.r };
+  tg.want = tg.angle;
+  const ptr = { x: -999, y: -999, active: false };
+  let trail = [], onTime = 0, total = 0, on = false, endAt = 0, running = false, alive = true;
+  let cancelCd = () => {}, cancelLoop = () => {};
+
+  setHeader('// 트래킹 테스트', [['트래킹', 't-pct', 0, '%'], ['시간', 't-time', clock(duration), '']]);
+  fitCanvas(); tg.x = view.w / 2; tg.y = view.h / 2;
+  const scale = () => clamp(view.w / 900, .7, 1.2);
+  drawBase(color, 1);
+
+  const onResize = () => {
+    const o = fitCanvas();
+    if (o.w) { tg.x *= view.w / o.w; tg.y *= view.h / o.h; }
+    if (!running) drawBase(color, 1);
+  };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  const move = (e) => { e.preventDefault(); const p = pointerPos(e); ptr.x = p.x; ptr.y = p.y; ptr.active = true; ptr.touch = e.pointerType === 'touch'; };
+  const lift = (e) => { if (e.pointerType === 'touch') ptr.active = false; };
+  const down = (e) => { move(e); try { canvas.setPointerCapture(e.pointerId); } catch {} };
+  canvas.addEventListener('pointerdown', down);
+  canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+
+  function frame(now, dt) {
+    const remain = Math.max(0, (endAt - now) / 1000);
+    setText('t-time', clock(remain));
+
+    // 부드러운 방향 전환
+    if (Math.random() < dt * 1.2) tg.want += (Math.random() - .5) * Math.PI;
+    tg.angle += (tg.want - tg.angle) * (1 - Math.exp(-3 * dt));
+    const sp = cfg.speed * scale();
+    let vx = Math.cos(tg.angle) * sp, vy = Math.sin(tg.angle) * sp;
+    tg.x += vx * dt; tg.y += vy * dt;
+
+    let bounced = false;
+    if (tg.x - tg.r < 0)            { tg.x = tg.r;            vx =  Math.abs(vx); bounced = true; }
+    if (tg.x + tg.r > view.w)       { tg.x = view.w - tg.r;   vx = -Math.abs(vx); bounced = true; }
+    if (tg.y - tg.r < 0)            { tg.y = tg.r;            vy =  Math.abs(vy); bounced = true; }
+    if (tg.y + tg.r > view.h - 4)   { tg.y = view.h - 4 - tg.r; vy = -Math.abs(vy); bounced = true; }
+    if (bounced) tg.angle = tg.want = Math.atan2(vy, vx);
+
+    trail.push({ x: tg.x, y: tg.y }); if (trail.length > 20) trail.shift();
+
+    const reach = tg.r * 1.2 + (ptr.touch ? 8 : 0);
+    on = ptr.active && Math.hypot(ptr.x - tg.x, ptr.y - tg.y) <= reach;
+    total += dt; if (on) onTime += dt;
+    setText('t-pct', total ? Math.round(onTime / total * 100) : 0);
+
+    draw(remain);
+    if (remain <= 0) finish();
+  }
+
+  function draw(remain) {
+    drawBase(color, remain / duration);
+    trail.forEach((p, i) => {
+      const k = i / trail.length;
+      ctx.globalAlpha = k * .15; ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, tg.r * .3 * k, 0, 7); ctx.fill();
+    });
+    const c = on ? '#4fffb0' : color;
+    const g = ctx.createRadialGradient(tg.x, tg.y, 0, tg.x, tg.y, tg.r * 1.6);
+    g.addColorStop(0, on ? 'rgba(79,255,176,.25)' : 'rgba(79,168,255,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r * 1.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = on ? 2.5 : 1.5; ctx.globalAlpha = on ? 1 : .65;
+    ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, 7); ctx.stroke();
+    ctx.fillStyle = on ? 'rgba(79,255,176,.15)' : 'rgba(79,168,255,.08)'; ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tg.x, tg.y, 4, 0, 7); ctx.fill();
+    if (ptr.active) {
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 6, 0, 7);
+      ctx.moveTo(ptr.x - 12, ptr.y); ctx.lineTo(ptr.x + 12, ptr.y);
+      ctx.moveTo(ptr.x, ptr.y - 12); ctx.lineTo(ptr.x, ptr.y + 12); ctx.stroke();
+    }
+  }
+
+  cancelCd = countdown(() => { running = true; endAt = performance.now() + duration * 1000; cancelLoop = loop(frame); });
+
+  function teardown() {
+    alive = false; running = false; cancelCd(); cancelLoop();
+    canvas.removeEventListener('pointerdown', down);
+    canvas.removeEventListener('pointermove', move);
+    canvas.removeEventListener('pointerup', lift);
+    canvas.removeEventListener('pointercancel', lift);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('orientationchange', onResize);
+  }
+  function finish() {
+    if (!alive) return;
+    teardown();
+    const pct = total ? Math.round(onTime / total * 100) : 0;
+    const prev = store.get('best_tracking'), isNew = prev === null || pct > prev;
+    if (isNew) store.set('best_tracking', pct);
+    showResult({
+      mode: 'tracking', name: '트래킹 테스트', score: pct, unit: '%', tier: tierOf('tracking', pct), isNew,
+      barPct: pct, barL: '0%', barR: '100%',
+      metrics: [['TRACKING', pct + '%', isNew], ['ON TARGET', onTime.toFixed(1) + 's'], ['DURATION', duration + 's'], ['DIFFICULTY', settings.difficulty.toUpperCase()]]
+    });
+  }
+  return { stop: teardown };
+}
+
+/* ═════════════ RESULT ═════════════ */
+function showResult(d) {
+  session = null;
+  setAccent(d.mode);
+  show('result');
+  if (d.isNew) toast('🏆 신기록 달성!');
+  $('result-card').innerHTML = `
+    <div class="result-head">
+      <div>
+        <div class="result-mode">${d.name}</div>
+        <div class="result-score">${d.score}<small>${d.unit}</small></div>
+      </div>
+      <div class="tier"><div class="tier-name ${d.tier.cls}">${d.tier.name}</div><div class="tier-pct">${d.tier.pct}</div></div>
+    </div>
+    <div class="metrics">${d.metrics.map(([l, v, n]) =>
+      `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">NEW</span>' : ''}</div></div>`).join('')}</div>
+    <div class="bar-l"><span>${d.barL}</span><span>${d.barR}</span></div>
+    <div class="bar"><i id="bar-fill"></i></div>`;
+  setTimeout(() => { const b = $('bar-fill'); if (b) b.style.width = d.barPct + '%'; }, 100);
+  $('btn-retry').focus({ preventScroll: true });
+}
+
+/* ═════════════ GLOBAL ═════════════ */
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && session) stop(true);
+});
+// 탭 전환·화면 이탈 시 진행 중 테스트 중단 (측정값 왜곡 방지)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && session) { stop(true); toast('화면을 벗어나 테스트를 중단했습니다'); }
 });
 
-/* ══════════════════════════════════════════════════════
-   BOOT
-══════════════════════════════════════════════════════ */
-init();
+renderBest();
+})();
 </script>
 </body>
 </html>
