@@ -138,7 +138,24 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
   font-size:.875rem;z-index:99;transition:transform 300ms var(--ease);white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}
 
+.sub-title{font-size:.8125rem;color:var(--muted);margin:32px 0 12px;display:flex;align-items:center;justify-content:space-between}
+.link-btn{font-size:.8125rem;color:var(--text2);min-height:32px;padding:0 8px;border-radius:6px}
+@media(hover:hover){.link-btn:hover{color:var(--text)}}
+.history{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.history li{display:flex;align-items:baseline;gap:12px;padding:12px 16px;font-size:.8125rem;color:var(--text2)}
+.history li+li{border-top:1px solid var(--line)}
+.history .h-mode{color:var(--text);min-width:72px}
+.history .h-cfg{flex:1;color:var(--muted)}
+.history .h-score{font-family:var(--mono);color:var(--text);font-variant-numeric:tabular-nums}
+.history .h-date{font-family:var(--mono);color:var(--muted);min-width:44px;text-align:right}
+.spark-wrap{margin-bottom:24px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:56px}
+.spark i{flex:1;min-width:2px;background:var(--raised);border-radius:2px 2px 0 0;box-shadow:inset 0 0 0 1px var(--line)}
+.spark i.hi{background:var(--accent);box-shadow:none}
+.spark-l{font-size:.75rem;color:var(--muted);margin-bottom:8px}
 @media(max-width:640px){
+  .history li{flex-wrap:wrap;gap:4px 12px}
+  .history .h-cfg{flex:1 1 100%;order:3}
   header{padding:0 16px}
   .tagline{display:none}
   main{padding:24px 16px 64px}
@@ -151,7 +168,7 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
   .seg-group{flex:1 1 100%;justify-content:space-between}
   .btn-start{flex:1 1 100%;margin-left:0}
   .result-card{padding:20px}
-  .actions .btn{flex:1}
+  .actions .btn{flex:1;white-space:nowrap;padding:0 12px}
   .btn-stop kbd{display:none}
 }
 @media(max-height:480px) and (orientation:landscape){
@@ -200,9 +217,16 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
       <div class="seg-group" data-opt="rounds"><span class="seg-label">라운드</span><div class="seg"></div></div>
       <div class="seg-group" data-opt="duration"><span class="seg-label">시간</span><div class="seg"></div></div>
       <div class="seg-group" data-opt="difficulty"><span class="seg-label">난이도</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="sound"><span class="seg-label">효과음</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="haptic"><span class="seg-label">진동</span><div class="seg"></div></div>
       <button class="btn-start" id="btn-start">시작</button>
     </div>
     <p class="hint" id="home-hint">위에서 테스트를 하나 고르세요.</p>
+
+    <div id="history-wrap" class="hidden">
+      <div class="sub-title"><span>최근 기록</span><button class="link-btn" id="btn-clear" type="button">기록 지우기</button></div>
+      <ul class="history" id="history"></ul>
+    </div>
   </section>
 
   <!-- TEST -->
@@ -235,6 +259,7 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
     <div class="result-card" id="result-card"></div>
     <div class="actions">
       <button class="btn primary" id="btn-retry">다시 시도</button>
+      <button class="btn" id="btn-copy">결과 복사</button>
       <button class="btn" id="btn-home">홈으로</button>
     </div>
   </section>
@@ -260,10 +285,46 @@ const ACCENT = '#f2b84b', TARGET = '#ff5a5f', NEUTRAL = '#c9ccd6';
 const OPTIONS = {
   rounds:     { values: [5, 10, 20], fmt: v => v },
   duration:   { values: [15, 30, 60], fmt: v => v + 's' },
-  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => ({ easy: '쉬움', normal: '보통', hard: '어려움' })[v] }
+  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => ({ easy: '쉬움', normal: '보통', hard: '어려움' })[v] },
+  sound:      { values: [false, true], fmt: v => v ? '켬' : '끔' },
+  haptic:     { values: [false, true], fmt: v => v ? '켬' : '끔' }
 };
-const MODE_OPTS = { reaction: ['rounds'], flick: ['duration', 'difficulty'], tracking: ['duration', 'difficulty'] };
-const settings = Object.assign({ rounds: 10, duration: 30, difficulty: 'normal' }, store.get('settings', {}));
+const CAN_VIBRATE = typeof navigator.vibrate === 'function';
+const MODE_OPTS = {
+  reaction: ['rounds', 'sound', 'haptic'],
+  flick:    ['duration', 'difficulty', 'sound', 'haptic'],
+  tracking: ['duration', 'difficulty', 'sound', 'haptic']
+};
+const MODE_NAME = { reaction: '시각 반응', flick: '플릭 에임', tracking: '트래킹' };
+const DIFF_NAME = { easy: '쉬움', normal: '보통', hard: '어려움' };
+// 저장된 설정은 허용값만 받아들인다 (손상된 값이 FLICK[undefined] 같은 크래시를 만들지 않도록)
+const settings = { rounds: 10, duration: 30, difficulty: 'normal', sound: false, haptic: true };
+{
+  const saved = store.get('settings', {});
+  if (saved && typeof saved === 'object')
+    for (const k of Object.keys(OPTIONS)) if (OPTIONS[k].values.includes(saved[k])) settings[k] = saved[k];
+}
+
+/* 최고 기록은 시간·난이도가 다르면 비교 대상이 아니므로 설정별로 따로 저장 */
+const bestKey = (m) => m === 'reaction' ? 'best_reaction'
+  : `best_${m}_${settings.difficulty}_${settings.duration}`;
+const cfgLabel = (m) => m === 'reaction' ? settings.rounds + '라운드'
+  : settings.duration + '초 · ' + DIFF_NAME[settings.difficulty];
+
+/* ── feedback: 효과음 · 진동 ── */
+let actx = null;
+function beep(freq, dur = 0.06, vol = 0.08) {
+  if (!settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.frequency.value = freq; o.type = 'sine';
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch {}
+}
+const buzz = (ms) => { if (settings.haptic && CAN_VIBRATE) try { navigator.vibrate(ms); } catch {} };
 
 const FLICK = {
   easy:   { r: [28, 42], life: [2200, 3200], count: 1 },
@@ -306,16 +367,36 @@ function toast(msg) {
 
 /* ── home ── */
 function renderBest() {
-  const r = store.get('best_reaction'), f = store.get('best_flick'), t = store.get('best_tracking');
+  const r = store.get(bestKey('reaction')), f = store.get(bestKey('flick')), t = store.get(bestKey('tracking'));
   $('best-reaction').textContent = r !== null ? r.toFixed(1) + 'ms' : '—';
   $('best-flick').textContent    = f !== null ? f + '개' : '—';
   $('best-tracking').textContent = t !== null ? t + '%' : '—';
 }
 
+function pushHistory(rec) {
+  const list = store.get('history', []);
+  list.unshift(rec);
+  store.set('history', list.slice(0, 30));
+}
+function renderHistory() {
+  const list = store.get('history', []).slice(0, 5);
+  $('history-wrap').classList.toggle('hidden', !list.length);
+  const ul = $('history'); ul.innerHTML = '';
+  for (const r of list) {
+    const d = new Date(r.t), li = document.createElement('li');
+    const cell = (cls, txt) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; li.appendChild(s); };
+    cell('h-mode', MODE_NAME[r.m] || r.m);
+    cell('h-score', r.s);
+    cell('h-date', (d.getMonth() + 1) + '/' + d.getDate());
+    cell('h-cfg', r.c);
+    ul.appendChild(li);
+  }
+}
+
 function renderSettings() {
   for (const group of document.querySelectorAll('.seg-group')) {
     const key = group.dataset.opt;
-    const visible = mode && MODE_OPTS[mode].includes(key);
+    const visible = mode && MODE_OPTS[mode].includes(key) && !(key === 'haptic' && !CAN_VIBRATE);
     group.classList.toggle('hidden', !visible);
     const seg = group.querySelector('.seg');
     seg.innerHTML = '';
@@ -323,7 +404,7 @@ function renderSettings() {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = OPTIONS[key].fmt(v);
       b.setAttribute('aria-pressed', String(settings[key] === v));
-      b.onclick = () => { settings[key] = v; store.set('settings', settings); renderSettings(); };
+      b.onclick = () => { settings[key] = v; store.set('settings', settings); renderSettings(); renderBest(); if (v === true) { beep(660); buzz(15); } };
       seg.appendChild(b);
     }
   }
@@ -334,7 +415,7 @@ function selectMode(m) {
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('active', c.dataset.mode === m));
   $('settings').classList.remove('hidden');
   $('home-hint').classList.add('hidden');
-  renderSettings();
+  renderSettings(); renderBest();
 }
 
 document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => selectMode(c.dataset.mode)));
@@ -342,8 +423,24 @@ $('btn-start').addEventListener('click', start);
 $('btn-stop').addEventListener('click', () => stop(true));
 $('btn-retry').addEventListener('click', start);
 $('btn-home').addEventListener('click', goHome);
+$('btn-clear').addEventListener('click', () => { store.set('history', []); renderHistory(); });
+$('btn-copy').addEventListener('click', copyResult);
 
-function goHome() { stop(false); renderBest(); show('home'); }
+let lastShare = '';
+function copyResult() {
+  const done = () => toast('결과를 복사했습니다');
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = lastShare; ta.style.cssText = 'position:fixed;opacity:0;top:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch { toast('복사에 실패했습니다'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(lastShare).then(done, fallback);
+  else fallback();
+}
+
+function goHome() { stop(false); renderBest(); renderHistory(); show('home'); }
 
 function start() {
   if (!mode) return;
@@ -371,7 +468,7 @@ function reactionTest() {
   const total = settings.rounds;
   const box = $('reaction-box');
   const results = [];
-  let state = 'idle', timer = 0, t0 = 0, alive = true;
+  let state = 'idle', timer = 0, t0 = 0, alive = true, lockUntil = 0, early = 0;
 
   setHeader('시각 반응', [['라운드', 'r-round', 0, ' / ' + total], ['평균', 'r-avg', '—', 'ms']]);
   $('r-chips').innerHTML = '';
@@ -385,11 +482,13 @@ function reactionTest() {
 
   function next() {
     if (!alive) return;
+    t0 = 0; // 이전 라운드의 시작 시각이 남아 음수/과대 측정이 되지 않도록 초기화
     setText('r-round', results.length + 1);
     ui('wait', '초록색으로 바뀌면 누르세요', '', '기다리세요…');
     timer = setTimeout(() => {
       if (!alive) return;
       ui('go', '지금', '', '');
+      beep(880, 0.08); buzz(20);
       // 실제로 화면에 그려진 프레임 기준으로 시작 시각 기록
       requestAnimationFrame(() => { if (state === 'go') t0 = performance.now(); });
     }, rand(1500, 4500));
@@ -399,13 +498,16 @@ function reactionTest() {
     if (!alive) return;
     const now = performance.now();
     if (state === 'wait') {
-      clearTimeout(timer);
+      clearTimeout(timer); early++;
+      beep(180, 0.15); buzz([30, 40, 30]);
       ui('early', '너무 일찍 눌렀습니다', '', '잠시 후 다시 시작합니다');
       timer = setTimeout(next, 1100);
     } else if (state === 'go') {
       if (!t0) return;
       const ms = now - t0;
       results.push(ms);
+      beep(520, 0.05);
+      lockUntil = now + 350; // 결과 확인 전에 연타로 다음 라운드가 넘어가는 것 방지
       const avg = results.reduce((a, b) => a + b, 0) / results.length;
       setText('r-avg', avg.toFixed(1));
       const chip = document.createElement('div');
@@ -418,6 +520,7 @@ function reactionTest() {
       $('r-time').style.color = ms < 200 ? 'var(--good)' : ms < 300 ? 'var(--accent)' : 'var(--bad)';
       if (done) timer = setTimeout(finish, 900);
     } else if (state === 'between') {
+      if (now < lockUntil) return;
       next();
     }
   }
@@ -431,14 +534,20 @@ function reactionTest() {
     if (!alive) return;
     teardown();
     const avg = results.reduce((a, b) => a + b, 0) / results.length;
-    const prev = store.get('best_reaction');
+    const key = bestKey('reaction'), prev = store.get(key);
     const isNew = prev === null || avg < prev;
-    if (isNew) store.set('best_reaction', avg);
+    if (isNew) store.set(key, avg);
+    const sorted = [...results].sort((a, b) => a - b), mid = sorted.length >> 1;
+    const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    const sd = Math.sqrt(results.reduce((a, v) => a + (v - avg) ** 2, 0) / results.length);
+    const maxMs = Math.max(...results), minMs = Math.min(...results);
     showResult({
       mode: 'reaction', name: '시각 반응', score: avg.toFixed(1), unit: 'ms', tier: tierOf('reaction', avg), isNew,
       barPct: clamp(Math.round((400 - avg) / 300 * 100), 0, 100), barL: '빠름 (< 160ms)', barR: '느림 (> 400ms)',
-      metrics: [['평균', avg.toFixed(1) + 'ms', isNew], ['최고', Math.min(...results).toFixed(1) + 'ms'],
-                ['최저', Math.max(...results).toFixed(1) + 'ms'], ['측정 횟수', results.length + '회']]
+      metrics: [['평균', avg.toFixed(1) + 'ms', isNew], ['중앙값', median.toFixed(1) + 'ms'],
+                ['가장 빠름', minMs.toFixed(1) + 'ms'], ['가장 느림', maxMs.toFixed(1) + 'ms'],
+                ['편차(σ)', sd.toFixed(1) + 'ms'], ['성급한 클릭', early + '회']],
+      spark: { label: '라운드별 반응 시간 (낮을수록 빠름)', vals: results, hi: results.indexOf(minMs) }
     });
   }
   function teardown() {
@@ -516,7 +625,7 @@ function loop(fn) {
 /* ═════════════ ② FLICK ═════════════ */
 function flickTest() {
   const cfg = FLICK[settings.difficulty], duration = settings.duration;
-  let targets = [], particles = [], hits = 0, misses = 0, endAt = 0, running = false, alive = true;
+  let targets = [], particles = [], hits = 0, stray = 0, expired = 0, hitTimes = [], endAt = 0, running = false, alive = true;
   let cancelCd = () => {}, cancelLoop = () => {};
   const color = TARGET;
 
@@ -533,10 +642,16 @@ function flickTest() {
 
   function spawn() {
     const r = rand(...cfg.r) * (view.w < 500 ? 1.15 : 1), pad = r + 8;
-    targets.push({ x: rand(pad, view.w - pad), y: rand(pad, view.h - pad - 4), r, born: performance.now(), life: rand(...cfg.life) });
+    let x = 0, y = 0;
+    // 기존 표적과 겹치지 않는 위치를 찾는다 (최대 20회 시도)
+    for (let i = 0; i < 20; i++) {
+      x = rand(pad, view.w - pad); y = rand(pad, view.h - pad - 4);
+      if (targets.every(t => Math.hypot(t.x - x, t.y - y) > t.r + r + 12)) break;
+    }
+    targets.push({ x, y, r, born: performance.now(), life: rand(...cfg.life) });
   }
   function updateUI() {
-    const n = hits + misses;
+    const n = hits + stray;
     setText('f-hits', hits); setText('f-acc', n ? Math.round(hits / n * 100) : '—');
   }
 
@@ -548,13 +663,15 @@ function flickTest() {
     targets.forEach((t, i) => { const d = Math.hypot(p.x - t.x, p.y - t.y); if (d <= t.r + slop && d < best) { best = d; idx = i; } });
     if (idx >= 0) {
       const t = targets.splice(idx, 1)[0];
-      hits++;
+      hits++; hitTimes.push(performance.now() - t.born);
+      beep(660, 0.04); buzz(8);
       for (let i = 0; i < 12; i++) {
         const a = i / 12 * Math.PI * 2, s = rand(40, 200);
         particles.push({ x: t.x, y: t.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: color });
       }
     } else {
-      misses++;
+      stray++;
+      beep(170, 0.07); buzz(25);
       particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#8089a0', miss: true });
     }
     updateUI();
@@ -565,9 +682,8 @@ function flickTest() {
     const remain = (endAt - now) / 1000;
     setText('f-time', clock(Math.max(0, remain)));
 
-    const before = targets.length;
-    targets = targets.filter(t => now - t.born < t.life);
-    if (targets.length < before) { misses += before - targets.length; updateUI(); }
+    // 시간 초과로 사라진 표적은 '놓침'으로 따로 집계 (헛클릭과 구분)
+    targets = targets.filter(t => now - t.born < t.life || (expired++, false));
     while (targets.length < cfg.count) spawn();
 
     drawBase(ACCENT, remain * 1000 / (duration * 1000));
@@ -610,13 +726,15 @@ function flickTest() {
   function finish() {
     if (!alive) return;
     teardown();
-    const n = hits + misses, acc = n ? Math.round(hits / n * 100) : 0, hps = +(hits / duration).toFixed(2);
-    const prev = store.get('best_flick'), isNew = prev === null || hits > prev;
-    if (isNew) store.set('best_flick', hits);
+    const n = hits + stray, acc = n ? Math.round(hits / n * 100) : 0, hps = +(hits / duration).toFixed(2);
+    const key = bestKey('flick'), prev = store.get(key), isNew = hits > 0 && (prev === null || hits > prev);
+    if (isNew) store.set(key, hits);
+    const avgHit = hitTimes.length ? Math.round(hitTimes.reduce((a, b) => a + b, 0) / hitTimes.length) : 0;
     showResult({
       mode: 'flick', name: '플릭 에임', score: hits, unit: '개', tier: tierOf('flick', hps), isNew,
       barPct: Math.min(100, hps / 3.5 * 100), barL: '느림', barR: '빠름 (초당 3.5회 이상)',
-      metrics: [['명중', hits + '개', isNew], ['명중률', acc + '%'], ['빗맞힘', misses + '회'], ['초당 명중', hps + '/s']]
+      metrics: [['명중', hits + '개', isNew], ['명중률', acc + '%'], ['헛클릭', stray + '회'], ['놓친 표적', expired + '개'],
+                ['평균 명중 시간', avgHit ? avgHit + 'ms' : '—'], ['초당 명중', hps + '/s']]
     });
   }
   return { stop: teardown };
@@ -629,7 +747,8 @@ function trackingTest() {
   const tg = { x: 0, y: 0, angle: Math.random() * Math.PI * 2, want: 0, r: cfg.r };
   tg.want = tg.angle;
   const ptr = { x: -999, y: -999, active: false };
-  let trail = [], onTime = 0, total = 0, on = false, endAt = 0, running = false, alive = true;
+  let trail = [], onTime = 0, total = 0, on = false, endAt = 0, running = false, alive = true, started = 0;
+  const secOn = [], secTot = []; // 초 단위 구간별 유지 시간
   let cancelCd = () => {}, cancelLoop = () => {};
 
   setHeader('트래킹', [['트래킹', 't-pct', 0, '%'], ['시간', 't-time', clock(duration), '']]);
@@ -647,11 +766,13 @@ function trackingTest() {
 
   const move = (e) => { e.preventDefault(); const p = pointerPos(e); ptr.x = p.x; ptr.y = p.y; ptr.active = true; ptr.touch = e.pointerType === 'touch'; };
   const lift = (e) => { if (e.pointerType === 'touch') ptr.active = false; };
+  const leave = (e) => { if (e.pointerType === 'mouse') ptr.active = false; }; // 마우스가 캔버스를 벗어나면 비활성
   const down = (e) => { move(e); try { canvas.setPointerCapture(e.pointerId); } catch {} };
   canvas.addEventListener('pointerdown', down);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('pointerleave', leave);
 
   function frame(now, dt) {
     const remain = Math.max(0, (endAt - now) / 1000);
@@ -676,6 +797,8 @@ function trackingTest() {
     const reach = tg.r * 1.2 + (ptr.touch ? 8 : 0);
     on = ptr.active && Math.hypot(ptr.x - tg.x, ptr.y - tg.y) <= reach;
     total += dt; if (on) onTime += dt;
+    const sec = Math.min(Math.floor((now - started) / 1000), duration - 1);
+    if (sec >= 0) { secTot[sec] = (secTot[sec] || 0) + dt; if (on) secOn[sec] = (secOn[sec] || 0) + dt; }
     setText('t-pct', total ? Math.round(onTime / total * 100) : 0);
 
     draw(remain);
@@ -702,7 +825,7 @@ function trackingTest() {
     }
   }
 
-  cancelCd = countdown(() => { running = true; endAt = performance.now() + duration * 1000; cancelLoop = loop(frame); });
+  cancelCd = countdown(() => { running = true; started = performance.now(); endAt = started + duration * 1000; cancelLoop = loop(frame); });
 
   function teardown() {
     alive = false; running = false; cancelCd(); cancelLoop();
@@ -710,6 +833,7 @@ function trackingTest() {
     canvas.removeEventListener('pointermove', move);
     canvas.removeEventListener('pointerup', lift);
     canvas.removeEventListener('pointercancel', lift);
+    canvas.removeEventListener('pointerleave', leave);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onResize);
   }
@@ -717,21 +841,34 @@ function trackingTest() {
     if (!alive) return;
     teardown();
     const pct = total ? Math.round(onTime / total * 100) : 0;
-    const prev = store.get('best_tracking'), isNew = prev === null || pct > prev;
-    if (isNew) store.set('best_tracking', pct);
+    const key = bestKey('tracking'), prev = store.get(key), isNew = pct > 0 && (prev === null || pct > prev);
+    if (isNew) store.set(key, pct);
+    const per = secTot.map((t, i) => t ? (secOn[i] || 0) / t * 100 : 0);
     showResult({
       mode: 'tracking', name: '트래킹', score: pct, unit: '%', tier: tierOf('tracking', pct), isNew,
       barPct: pct, barL: '0%', barR: '100%',
-      metrics: [['트래킹', pct + '%', isNew], ['표적 유지', onTime.toFixed(1) + 's'], ['진행 시간', duration + 's'], ['난이도', ({ easy: '쉬움', normal: '보통', hard: '어려움' })[settings.difficulty]]]
+      metrics: [['트래킹', pct + '%', isNew], ['표적 유지', onTime.toFixed(1) + 's'], ['진행 시간', duration + 's'], ['난이도', DIFF_NAME[settings.difficulty]]],
+      spark: { label: '초당 표적 유지율 (높을수록 정확)', vals: per, hi: per.indexOf(Math.max(...per)), pct: true }
     });
   }
   return { stop: teardown };
 }
 
 /* ═════════════ RESULT ═════════════ */
+function sparkHTML(sp) {
+  if (!sp || !sp.vals.length) return '';
+  const max = sp.pct ? 100 : Math.max(...sp.vals);
+  return `<div class="spark-wrap"><div class="spark-l">${sp.label}</div><div class="spark">${sp.vals.map((v, i) =>
+    `<i class="${i === sp.hi ? 'hi' : ''}" style="height:${Math.max(4, Math.round(v / max * 100))}%" title="${v.toFixed(sp.pct ? 0 : 1)}"></i>`).join('')}</div></div>`;
+}
+
 function showResult(d) {
   session = null;
   show('result');
+  const cfg = cfgLabel(d.mode);
+  pushHistory({ m: d.mode, s: d.score + d.unit, c: cfg, t: Date.now() });
+  lastShare = `AIM LAB · ${d.name} (${cfg})\n${d.score}${d.unit} — ${d.tier.name}, ${d.tier.pct}` + (d.isNew ? ' · 신기록' : '');
+  beep(d.isNew ? 880 : 520, 0.12); buzz(d.isNew ? [40, 60, 40] : 30);
   if (d.isNew) toast('신기록을 달성했습니다');
   $('result-card').innerHTML = `
     <div class="result-head">
@@ -743,6 +880,7 @@ function showResult(d) {
     </div>
     <div class="metrics">${d.metrics.map(([l, v, n]) =>
       `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">신기록</span>' : ''}</div></div>`).join('')}</div>
+    ${sparkHTML(d.spark)}
     <div class="bar-l"><span>${d.barL}</span><span>${d.barR}</span></div>
     <div class="bar"><i id="bar-fill"></i></div>`;
   setTimeout(() => { const b = $('bar-fill'); if (b) b.style.width = d.barPct + '%'; }, 100);
@@ -758,7 +896,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && session) { stop(true); toast('화면을 벗어나 테스트를 중단했습니다'); }
 });
 
-renderBest();
+renderBest(); renderHistory();
 })();
 </script>
 </body>
