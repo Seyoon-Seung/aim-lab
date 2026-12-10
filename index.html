@@ -173,7 +173,51 @@ footer .link-btn{font-size:.75rem;padding:0}
 .spark i{flex:1;min-width:2px;background:var(--raised);border-radius:2px 2px 0 0;box-shadow:inset 0 0 0 1px var(--line)}
 .spark i.hi{background:var(--accent);box-shadow:none}
 .spark-l{font-size:.75rem;color:var(--muted);margin-bottom:8px}
+::selection{background:rgba(242,184,75,.28)}
+section:not(.hidden){animation:enter 320ms var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-bottom:32px}
+.hero .page-sub{margin-bottom:0;max-width:44ch}
+.hero-art{width:176px;height:176px;flex:none;overflow:visible}
+.hero-art .ring{fill:none;stroke:var(--line-strong);stroke-width:1}
+.hero-art .tick{stroke:var(--text2);stroke-width:1;opacity:.5}
+.hero-art .tick.maj{opacity:.9}
+.hero-art .cross{stroke:var(--muted);stroke-width:1}
+.hero-art .shot{fill:var(--text2);opacity:.55}
+.hero-art .shot-hit{fill:var(--accent)}
+.hero-art .shot-ring{fill:none;stroke:var(--accent);stroke-width:1;opacity:.5}
+.mode-art{display:block;width:100%;height:64px;margin-bottom:16px;overflow:visible}
+.mode-art *{vector-effect:non-scaling-stroke}
+.mode-art .l{fill:none;stroke:var(--line-strong);stroke-width:1}
+.mode-art .m{fill:none;stroke:var(--muted);stroke-width:1}
+.mode-art .d{fill:var(--muted)}
+.mode-art .a{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round}
+.mode-art .af{fill:var(--accent)}
+.mode-card.active .mode-art .m{stroke:var(--text2)}
+.mode-card{position:relative}
+.mode-card.active::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-top:1.5px solid var(--accent);border-right:1.5px solid var(--accent);border-radius:0 3px 0 0}
+@media(max-width:640px){.mode-art{display:none}}
+@media(min-width:641px){.mode-icon{display:none}}
+#reaction-box{position:relative;overflow:hidden}
+.r-mark{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;color:var(--muted);margin-bottom:8px;transition:color 80ms linear}
+#reaction-box[data-s=go] .r-mark,#reaction-box[data-s=early] .r-mark{color:rgba(255,255,255,.9)}
+#reaction-box[data-s=between] .r-mark,#reaction-box[data-s=done] .r-mark{color:var(--accent)}
+.r-ping{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);opacity:0;pointer-events:none}
+#reaction-box[data-s=go] .r-ping{animation:ping 600ms var(--ease) 1 both}
+@keyframes ping{from{opacity:.9;transform:scale(.5)}to{opacity:0;transform:scale(4)}}
+.cd-ring{position:relative;width:128px;height:128px;margin:0 auto;display:grid;place-items:center}
+.cd-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cd-ring .t{fill:none;stroke:var(--line-strong);stroke-width:2}
+.cd-ring .a{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3}
+.cd-ring.run .a{animation:cdarc 900ms linear forwards}
+@keyframes cdarc{from{stroke-dashoffset:339.3}to{stroke-dashoffset:0}}
+.gauge{display:block;width:100%;max-width:360px;margin:0 auto 4px;overflow:visible}
+.gauge .t{fill:none;stroke:var(--raised);stroke-width:8;stroke-linecap:round}
+.gauge .p{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 900ms var(--ease)}
+.gauge .k{stroke:var(--text2);stroke-width:1;opacity:.6}
+.gauge text{font-family:var(--mono);font-size:9px;fill:var(--muted)}
 @media(max-width:640px){
+  .hero{gap:16px}.hero-art{width:88px;height:88px}
   .history li{flex-wrap:wrap;gap:4px 12px}
   .history .h-cfg{flex:1 1 100%;order:3}
   header{padding:0 16px}
@@ -213,28 +257,43 @@ footer .link-btn{font-size:.75rem;padding:0}
 <main>
   <!-- HOME -->
   <section id="home">
-    <h1 class="page-title">테스트 선택</h1>
-    <p class="page-sub">반응 속도, 클릭 정확도, 연속 타격, 추적 능력을 마우스와 터치로 측정합니다.</p>
+    <div class="hero">
+      <div>
+        <h1 class="page-title">테스트 선택</h1>
+        <p class="page-sub">반응 속도, 클릭 정확도, 연속 타격, 추적 능력을 마우스와 터치로 측정합니다.</p>
+      </div>
+      <svg class="hero-art" viewBox="-110 -110 220 220" aria-hidden="true">
+        <circle class="ring" r="100"/><circle class="ring" r="72"/><circle class="ring" r="44"/><circle class="ring" r="16"/>
+        <g id="hero-ticks"></g>
+        <path class="cross" d="M0-30v-24M0 30v24M-30 0h-24M30 0h24"/>
+        <circle class="shot" cx="-38" cy="-52" r="3"/><circle class="shot" cx="52" cy="30" r="3"/><circle class="shot" cx="-56" cy="40" r="3"/>
+        <circle class="shot-ring" cx="22" cy="-30" r="9"/><circle class="shot-hit" cx="22" cy="-30" r="3.5"/>
+      </svg>
+    </div>
     <div class="mode-grid">
       <button class="mode-card" data-mode="reaction">
+        <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="l" d="M4 44h152"/><path class="m" d="M4 40v8M44 41v6M84 41v6M124 41v6M156 40v8"/><path class="a" d="M30 22h74M30 17v10M104 17v10"/><path class="m" d="M30 22V44M104 22V44" stroke-dasharray="2 3"/><circle class="af" cx="104" cy="44" r="3"/></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
         <div class="mode-name">시각 반응</div>
         <div class="mode-desc">색이 바뀌는 순간 최대한 빠르게 누르기</div>
         <div class="mode-best">최고 기록<b id="best-reaction">—</b></div>
       </button>
       <button class="mode-card" data-mode="flick">
+        <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><circle class="l" cx="28" cy="36" r="18"/><circle class="l" cx="28" cy="36" r="10"/><circle class="d" cx="28" cy="36" r="2"/><circle class="m" cx="86" cy="20" r="9"/><circle class="d" cx="86" cy="20" r="2"/><circle class="a" cx="128" cy="40" r="14"/><circle class="a" cx="128" cy="40" r="7"/><circle class="af" cx="128" cy="40" r="2.5"/></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div>
         <div class="mode-name">플릭 에임</div>
         <div class="mode-desc">무작위로 나타나는 표적을 빠르고 정확하게 맞히기</div>
         <div class="mode-best">최고 기록<b id="best-flick">—</b></div>
       </button>
       <button class="mode-card" data-mode="grid">
+        <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g class="d"><circle cx="12" cy="12" r="2"/><circle cx="44" cy="12" r="2"/><circle cx="108" cy="12" r="2"/><circle cx="140" cy="12" r="2"/><circle cx="12" cy="32" r="2"/><circle cx="76" cy="32" r="2"/><circle cx="108" cy="32" r="2"/><circle cx="44" cy="52" r="2"/><circle cx="76" cy="52" r="2"/><circle cx="140" cy="52" r="2"/></g><g class="a"><circle cx="76" cy="12" r="6"/><circle cx="44" cy="32" r="6"/><circle cx="140" cy="32" r="6"/><circle cx="12" cy="52" r="6"/><circle cx="108" cy="52" r="6"/></g><g class="af"><circle cx="76" cy="12" r="2"/><circle cx="44" cy="32" r="2"/><circle cx="140" cy="32" r="2"/><circle cx="12" cy="52" r="2"/><circle cx="108" cy="52" r="2"/></g></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
         <div class="mode-name">그리드샷</div>
         <div class="mode-desc">격자 위에 켜진 표적을 연속으로 빠르게 맞히기</div>
         <div class="mode-best">최고 기록<b id="best-grid">—</b></div>
       </button>
       <button class="mode-card" data-mode="tracking">
+        <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="m" d="M4 50C28 6 52 6 74 34S124 62 154 14" stroke-dasharray="2 4"/><path class="a" d="M74 34S86 49 99 53"/><circle class="a" cx="74" cy="34" r="11"/><circle class="af" cx="74" cy="34" r="2.5"/></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1"/></svg></div>
         <div class="mode-name">트래킹</div>
         <div class="mode-desc">움직이는 원 위에 커서를 최대한 오래 유지하기</div>
@@ -268,6 +327,8 @@ footer .link-btn{font-size:.75rem;padding:0}
 
     <div id="view-reaction" class="hidden">
       <div id="reaction-box" role="button" tabindex="0" aria-live="polite">
+        <span class="r-ping"></span>
+        <svg class="r-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/></svg>
         <div class="r-label" id="r-label"></div>
         <div class="r-time" id="r-time"></div>
         <div class="r-hint" id="r-hint"></div>
@@ -278,7 +339,7 @@ footer .link-btn{font-size:.75rem;padding:0}
     <div id="view-canvas" class="hidden">
       <div class="stage">
         <canvas id="canvas" role="img" aria-label="테스트 영역"></canvas>
-        <div class="countdown off" id="countdown"><div><div id="cd-n">3</div><p id="cd-how"></p></div></div>
+        <div class="countdown off" id="countdown"><div><div class="cd-ring" id="cd-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="54"/><circle class="a" cx="60" cy="60" r="54"/></svg><div id="cd-n">3</div></div><p id="cd-how"></p></div></div>
       </div>
     </div>
   </section>
@@ -297,7 +358,7 @@ footer .link-btn{font-size:.75rem;padding:0}
 <footer id="footer">
   <span>기록은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</span>
   <button class="link-btn" id="btn-wipe" type="button">저장 데이터 모두 삭제</button>
-  <span>v1.0.0</span>
+  <span>v1.1.0</span>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
@@ -659,9 +720,55 @@ function drawBase(color, fraction) {
   for (let x = 0; x < w; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
   for (let y = 0; y < h; y += 40) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
   ctx.stroke();
+  // 뷰파인더 모서리 표시
+  ctx.strokeStyle = 'rgba(238,240,245,.22)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+  const m = 10, l = 14, b = h - 4 - m;
+  ctx.beginPath();
+  ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
+  ctx.moveTo(w - m - l, m); ctx.lineTo(w - m, m); ctx.lineTo(w - m, m + l);
+  ctx.moveTo(m, b - l); ctx.lineTo(m, b); ctx.lineTo(m + l, b);
+  ctx.moveTo(w - m - l, b); ctx.lineTo(w - m, b); ctx.lineTo(w - m, b - l);
+  ctx.stroke();
   // time bar
   ctx.globalAlpha = .25; ctx.fillStyle = color; ctx.fillRect(0, h - 4, w, 4);
   ctx.globalAlpha = 1;  ctx.fillRect(0, h - 4, w * clamp(fraction, 0, 1), 4);
+}
+
+/* 표적: 과녁 고리 + 남은 수명 호 (rem 0이면 호 생략) */
+function drawTarget(x, y, r, a, rem) {
+  ctx.fillStyle = TARGET; ctx.strokeStyle = TARGET; ctx.lineWidth = 1.5;
+  ctx.globalAlpha = a * .2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.globalAlpha = a * .9; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.globalAlpha = a * .5; ctx.beginPath(); ctx.arc(x, y, r * .74, 0, 7); ctx.stroke();
+  ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r * .44, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.globalAlpha = a * .9; ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, r * .09), 0, 7); ctx.fill();
+  if (rem > 0) {
+    ctx.strokeStyle = 'rgba(238,240,245,.6)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, rem)); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* 파티클·충격파·빗나감(×) 그리기 — 살아 있는 것만 반환 */
+function drawParticles(list, dt) {
+  for (const p of list) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    if (p.ring) {
+      const k = 1 - p.life;
+      ctx.strokeStyle = ACCENT; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k * .9), 0, 7); ctx.stroke();
+      p.life -= dt * 3.5;
+    } else if (p.miss) {
+      ctx.strokeStyle = p.c; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x - 4, p.y - 4); ctx.lineTo(p.x + 4, p.y + 4); ctx.moveTo(p.x + 4, p.y - 4); ctx.lineTo(p.x - 4, p.y + 4); ctx.stroke();
+      p.life -= dt * 2.5;
+    } else {
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill();
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 3;
+    }
+  }
+  ctx.globalAlpha = 1;
+  return list.filter(p => p.life > 0);
 }
 const clock = (s) => { s = Math.ceil(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
@@ -669,12 +776,14 @@ const clock = (s) => { s = Math.ceil(s); return String(Math.floor(s / 60)).padSt
 function countdown(run, how) {
   const el = $('countdown');
   let n = 3, id = 0;
+  const ring = $('cd-ring');
+  const sweep = () => { ring.classList.remove('run'); void ring.offsetWidth; ring.classList.add('run'); };
   $('cd-n').textContent = n; $('cd-how').textContent = how || ''; el.classList.remove('off');
-  beep(440, 0.05);
+  sweep(); beep(440, 0.05);
   id = setInterval(() => {
     n--;
     if (n <= 0) { clearInterval(id); el.classList.add('off'); beep(880, 0.08); run(); }
-    else { $('cd-n').textContent = n; beep(440, 0.05); }
+    else { $('cd-n').textContent = n; sweep(); beep(440, 0.05); }
   }, 900);
   return () => { clearInterval(id); el.classList.add('off'); };
 }
@@ -735,6 +844,7 @@ function flickTest() {
       const t = targets.splice(idx, 1)[0];
       hits++; hitTimes.push(performance.now() - t.born);
       beep(660, 0.04); buzz(8);
+      particles.push({ ring: true, x: t.x, y: t.y, r: t.r, life: 1 });
       for (let i = 0; i < 12; i++) {
         const a = i / 12 * Math.PI * 2, s = rand(40, 200);
         particles.push({ x: t.x, y: t.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: color });
@@ -757,26 +867,11 @@ function flickTest() {
     while (targets.length < cfg.count) spawn();
 
     drawBase(ACCENT, remain * 1000 / (duration * 1000));
-    for (const p of particles) {
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.miss ? 3 : 2, 0, 7); ctx.fill();
-      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 3;
-    }
-    particles = particles.filter(p => p.life > 0);
-
     for (const t of targets) {
       const age = (now - t.born) / t.life;
-      const fade = age > .75 ? 1 - (age - .75) / .25 : 1;
-      const pulse = Math.sin(now * .005) * .12 + .88;
-      ctx.globalAlpha = fade * .3; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(t.x, t.y, t.r * (1.3 + pulse * .15), 0, 7); ctx.stroke();
-      ctx.globalAlpha = fade * .22; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, 7); ctx.fill();
-      ctx.globalAlpha = fade; ctx.beginPath(); ctx.arc(t.x, t.y, t.r * .55, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.globalAlpha = fade * .8;
-      const c = t.r * .35;
-      ctx.beginPath(); ctx.moveTo(t.x - c, t.y); ctx.lineTo(t.x + c, t.y); ctx.moveTo(t.x, t.y - c); ctx.lineTo(t.x, t.y + c); ctx.stroke();
+      drawTarget(t.x, t.y, t.r, age > .85 ? 1 - (age - .85) / .15 : 1, 1 - age);
     }
-    ctx.globalAlpha = 1;
+    particles = drawParticles(particles, dt);
 
     if (remain <= 0) finish();
   }
@@ -854,6 +949,7 @@ function gridTest() {
       const sec = Math.min(Math.floor((now - started) / 1000), duration - 1);
       perSec[sec] = (perSec[sec] || 0) + 1;
       beep(660, 0.04); buzz(8);
+      particles.push({ ring: true, x: c.x, y: c.y, r: L.cell * cfg.r, life: 1 });
       for (let k = 0; k < 10; k++) {
         const ang = k / 10 * Math.PI * 2, sp = rand(40, 160);
         particles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, c: TARGET });
@@ -874,19 +970,9 @@ function gridTest() {
     for (let i = 0; i < n * n; i++) { const c = center(L, i); ctx.beginPath(); ctx.arc(c.x, c.y, 2.5, 0, 7); ctx.fill(); }
     for (const a of active) {
       const c = center(L, a.i), r = L.cell * cfg.r;
-      ctx.globalAlpha = .22; ctx.fillStyle = TARGET; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.fill();
-      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.x, c.y, r * .55, 0, 7); ctx.fill();
-      ctx.globalAlpha = .8; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1;
-      const k = r * .35;
-      ctx.beginPath(); ctx.moveTo(c.x - k, c.y); ctx.lineTo(c.x + k, c.y); ctx.moveTo(c.x, c.y - k); ctx.lineTo(c.x, c.y + k); ctx.stroke();
+      drawTarget(c.x, c.y, r, 1, 0);
     }
-    for (const p of particles) {
-      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.miss ? 3 : 2, 0, 7); ctx.fill();
-      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 3;
-    }
-    particles = particles.filter(p => p.life > 0);
-    ctx.globalAlpha = 1;
+    particles = drawParticles(particles, dt);
   }
 
   function frame(now, dt) {
@@ -995,22 +1081,33 @@ function trackingTest() {
 
   function draw(remain) {
     drawBase(ACCENT, remain / duration);
-    trail.forEach((p, i) => {
+    ctx.lineCap = 'round'; ctx.strokeStyle = color;
+    for (let i = 1; i < trail.length; i++) {
       const k = i / trail.length;
-      ctx.globalAlpha = k * .15; ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, tg.r * .3 * k, 0, 7); ctx.fill();
-    });
-    const c = on ? ACCENT : color;
-    ctx.strokeStyle = c; ctx.lineWidth = on ? 2.5 : 1.5; ctx.globalAlpha = on ? 1 : .7;
-    ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, 7); ctx.stroke();
-    ctx.fillStyle = c; ctx.globalAlpha = on ? .18 : .06; ctx.fill();
-    ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(tg.x, tg.y, 4, 0, 7); ctx.fill();
-    if (ptr.active) {
-      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 6, 0, 7);
-      ctx.moveTo(ptr.x - 12, ptr.y); ctx.lineTo(ptr.x + 12, ptr.y);
-      ctx.moveTo(ptr.x, ptr.y - 12); ctx.lineTo(ptr.x, ptr.y + 12); ctx.stroke();
+      ctx.globalAlpha = k * .35; ctx.lineWidth = 1 + k * 3;
+      ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
     }
+    const c = on ? ACCENT : color;
+    ctx.strokeStyle = c; ctx.fillStyle = c;
+    ctx.globalAlpha = on ? .16 : .05; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, 7); ctx.fill();
+    ctx.globalAlpha = on ? 1 : .75; ctx.lineWidth = on ? 2.5 : 1.5;
+    ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, 7); ctx.stroke();
+    // 진행 방향을 따라 도는 눈금 12개
+    ctx.lineWidth = 1.25; ctx.globalAlpha = on ? .9 : .5;
+    ctx.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a = tg.angle + i * Math.PI / 6, r0 = tg.r + 5, r1 = tg.r + (i % 3 === 0 ? 12 : 8);
+      ctx.moveTo(tg.x + Math.cos(a) * r0, tg.y + Math.sin(a) * r0); ctx.lineTo(tg.x + Math.cos(a) * r1, tg.y + Math.sin(a) * r1);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(tg.x, tg.y, 3, 0, 7); ctx.fill();
+    if (ptr.active) {
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 5, 0, 7);
+      ctx.moveTo(ptr.x - 15, ptr.y); ctx.lineTo(ptr.x - 9, ptr.y); ctx.moveTo(ptr.x + 9, ptr.y); ctx.lineTo(ptr.x + 15, ptr.y);
+      ctx.moveTo(ptr.x, ptr.y - 15); ctx.lineTo(ptr.x, ptr.y - 9); ctx.moveTo(ptr.x, ptr.y + 9); ctx.lineTo(ptr.x, ptr.y + 15); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
 
   cancelCd = countdown(() => { running = true; started = performance.now(); endAt = started + duration * 1000; cancelLoop = loop(frame); }, '움직이는 원 위에 커서(터치 시 손가락)를 올려 두세요. 원 안에 머문 시간이 점수가 됩니다.');
@@ -1050,6 +1147,21 @@ function sparkHTML(sp) {
     `<i class="${i === sp.hi ? 'hi' : ''}" style="height:${Math.max(4, Math.round(v / max * 100))}%" title="${v.toFixed(sp.pct ? 0 : 1)}"></i>`).join('')}</div></div>`;
 }
 
+/* 등급 경계를 눈금으로 표시하는 반원 게이지 */
+const SCALE = { reaction: v => (400 - v) / 3, flick: v => v / 3.5 * 100, grid: v => v / 3.5 * 100, tracking: v => v };
+function gaugeHTML(d) {
+  const ticks = TIERS[d.mode].list.map(([th]) => clamp(SCALE[d.mode](th), 0, 100)).map(pct => {
+    const a = Math.PI * (1 - pct / 100), c = Math.cos(a), sn = Math.sin(a);
+    return `<line class="k" x1="${(120 + c * 108).toFixed(1)}" y1="${(120 - sn * 108).toFixed(1)}" x2="${(120 + c * 116).toFixed(1)}" y2="${(120 - sn * 116).toFixed(1)}"/>`;
+  }).join('');
+  return `<svg class="gauge" viewBox="0 0 240 132" aria-hidden="true">
+    <path class="t" d="M20 120A100 100 0 0 1 220 120"/>
+    <path class="p" id="gauge-fill" d="M20 120A100 100 0 0 1 220 120"/>
+    ${ticks}
+    <text x="120" y="118" text-anchor="middle" style="font-size:11px;fill:var(--text2)">등급 경계</text>
+  </svg>`;
+}
+
 function showResult(d) {
   session = null;
   show('result');
@@ -1068,11 +1180,11 @@ function showResult(d) {
     </div>
     <div class="metrics">${d.metrics.map(([l, v, n]) =>
       `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">신기록</span>' : ''}</div></div>`).join('')}</div>
+    ${gaugeHTML(d)}
+    <div class="bar-l" style="max-width:360px;margin:0 auto 24px"><span>${d.barL}</span><span>${d.barR}</span></div>
     ${sparkHTML(d.spark)}
-    <p class="tier-note">등급은 이 앱이 정한 참고 기준이며 공인된 통계가 아닙니다. 기기와 입력 장치에 따라 달라질 수 있습니다.</p>
-    <div class="bar-l"><span>${d.barL}</span><span>${d.barR}</span></div>
-    <div class="bar"><i id="bar-fill"></i></div>`;
-  setTimeout(() => { const b = $('bar-fill'); if (b) b.style.width = d.barPct + '%'; }, 100);
+    <p class="tier-note" style="margin-bottom:0">등급은 이 앱이 정한 참고 기준이며 공인된 통계가 아닙니다. 기기와 입력 장치에 따라 달라질 수 있습니다.</p>`;
+  setTimeout(() => { const g = $('gauge-fill'); if (g) g.style.strokeDashoffset = 314.16 * (1 - clamp(d.barPct, 0, 100) / 100); }, 100);
   $('btn-retry').focus({ preventScroll: true });
 }
 
@@ -1085,6 +1197,14 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && session) { stop(true); toast('화면을 벗어나 테스트를 중단했습니다'); }
 });
 
+(() => {
+  const g = $('hero-ticks'); let h = '';
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, maj = i % 15 === 0, mid = i % 5 === 0, r0 = 104, r1 = maj ? 120 : mid ? 114 : 109;
+    h += `<line class="tick${maj ? ' maj' : ''}" x1="${(Math.cos(a) * r0).toFixed(1)}" y1="${(Math.sin(a) * r0).toFixed(1)}" x2="${(Math.cos(a) * r1).toFixed(1)}" y2="${(Math.sin(a) * r1).toFixed(1)}"/>`;
+  }
+  g.innerHTML = h;
+})();
 renderBest(); renderHistory();
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
