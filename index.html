@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d14">
-<meta name="description" content="AIM LAB — 시각 반응 속도, 플릭 에임, 트래킹 능력을 측정하는 에임 & 반응 속도 테스트">
+<meta name="description" content="AIM LAB — 시각 반응 속도, 플릭 에임, 그리드샷, 트래킹 능력을 측정하는 에임 & 반응 속도 테스트">
 <title>AIM LAB — 에임 & 반응 속도 테스트</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -47,7 +47,8 @@ main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
 .page-sub{color:var(--text2);margin-bottom:32px}
 
 /* mode cards */
-.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+@media(max-width:820px){.mode-grid{grid-template-columns:repeat(2,1fr)}}
 .mode-card{
   display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;
   padding:20px;transition:background-color 160ms var(--ease),border-color 160ms var(--ease);user-select:none;-webkit-user-select:none;
@@ -191,7 +192,7 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
   <!-- HOME -->
   <section id="home">
     <h1 class="page-title">테스트 선택</h1>
-    <p class="page-sub">반응 속도, 클릭 정확도, 추적 능력을 마우스와 터치로 측정합니다.</p>
+    <p class="page-sub">반응 속도, 클릭 정확도, 연속 타격, 추적 능력을 마우스와 터치로 측정합니다.</p>
     <div class="mode-grid">
       <button class="mode-card" data-mode="reaction">
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
@@ -204,6 +205,12 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
         <div class="mode-name">플릭 에임</div>
         <div class="mode-desc">무작위로 나타나는 표적을 빠르고 정확하게 맞히기</div>
         <div class="mode-best">최고 기록<b id="best-flick">—</b></div>
+      </button>
+      <button class="mode-card" data-mode="grid">
+        <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
+        <div class="mode-name">그리드샷</div>
+        <div class="mode-desc">격자 위에 켜진 표적을 연속으로 빠르게 맞히기</div>
+        <div class="mode-best">최고 기록<b id="best-grid">—</b></div>
       </button>
       <button class="mode-card" data-mode="tracking">
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1"/></svg></div>
@@ -293,9 +300,10 @@ const CAN_VIBRATE = typeof navigator.vibrate === 'function';
 const MODE_OPTS = {
   reaction: ['rounds', 'sound', 'haptic'],
   flick:    ['duration', 'difficulty', 'sound', 'haptic'],
-  tracking: ['duration', 'difficulty', 'sound', 'haptic']
+  tracking: ['duration', 'difficulty', 'sound', 'haptic'],
+  grid:     ['duration', 'difficulty', 'sound', 'haptic']
 };
-const MODE_NAME = { reaction: '시각 반응', flick: '플릭 에임', tracking: '트래킹' };
+const MODE_NAME = { reaction: '시각 반응', flick: '플릭 에임', grid: '그리드샷', tracking: '트래킹' };
 const DIFF_NAME = { easy: '쉬움', normal: '보통', hard: '어려움' };
 // 저장된 설정은 허용값만 받아들인다 (손상된 값이 FLICK[undefined] 같은 크래시를 만들지 않도록)
 const settings = { rounds: 10, duration: 30, difficulty: 'normal', sound: false, haptic: true };
@@ -331,6 +339,11 @@ const FLICK = {
   normal: { r: [18, 30], life: [1400, 2400], count: 2 },
   hard:   { r: [12, 20], life: [800, 1600],  count: 3 }
 };
+const GRID = {
+  easy:   { n: 3, count: 3, r: .40 },
+  normal: { n: 4, count: 3, r: .32 },
+  hard:   { n: 5, count: 4, r: .26 }
+};
 const TRACK = {
   easy:   { speed: 72,  r: 45 },
   normal: { speed: 120, r: 35 },
@@ -341,6 +354,7 @@ const TIERS = {
   // [threshold, name, label, class] — ordered best → worst
   reaction: { low: true,  list: [[165,'마스터','상위 1%','t-master'],[185,'다이아몬드','상위 5%','t-diamond'],[210,'플래티넘','상위 15%','t-platinum'],[240,'골드','상위 35%','t-gold'],[280,'실버','상위 65%','t-silver']] },
   flick:    { low: false, list: [[3.0,'마스터','상위 1%','t-master'],[2.5,'다이아몬드','상위 5%','t-diamond'],[2.0,'플래티넘','상위 15%','t-platinum'],[1.5,'골드','상위 35%','t-gold'],[1.0,'실버','상위 65%','t-silver']] },
+  grid:     { low: false, list: [[3.0,'마스터','상위 1%','t-master'],[2.4,'다이아몬드','상위 5%','t-diamond'],[1.9,'플래티넘','상위 15%','t-platinum'],[1.4,'골드','상위 35%','t-gold'],[1.0,'실버','상위 65%','t-silver']] },
   tracking: { low: false, list: [[85,'마스터','상위 1%','t-master'],[75,'다이아몬드','상위 5%','t-diamond'],[60,'플래티넘','상위 15%','t-platinum'],[45,'골드','상위 35%','t-gold'],[30,'실버','상위 65%','t-silver']] }
 };
 function tierOf(mode, v) {
@@ -367,9 +381,10 @@ function toast(msg) {
 
 /* ── home ── */
 function renderBest() {
-  const r = store.get(bestKey('reaction')), f = store.get(bestKey('flick')), t = store.get(bestKey('tracking'));
+  const r = store.get(bestKey('reaction')), f = store.get(bestKey('flick')), t = store.get(bestKey('tracking')), g = store.get(bestKey('grid'));
   $('best-reaction').textContent = r !== null ? r.toFixed(1) + 'ms' : '—';
   $('best-flick').textContent    = f !== null ? f + '개' : '—';
+  $('best-grid').textContent     = g !== null ? g + '개' : '—';
   $('best-tracking').textContent = t !== null ? t + '%' : '—';
 }
 
@@ -448,7 +463,7 @@ function start() {
   show('test');
   $('view-reaction').classList.toggle('hidden', mode !== 'reaction');
   $('view-canvas').classList.toggle('hidden', mode === 'reaction');
-  session = ({ reaction: reactionTest, flick: flickTest, tracking: trackingTest })[mode]();
+  session = ({ reaction: reactionTest, flick: flickTest, grid: gridTest, tracking: trackingTest })[mode]();
 }
 
 function stop(toHome) {
@@ -740,7 +755,125 @@ function flickTest() {
   return { stop: teardown };
 }
 
-/* ═════════════ ③ TRACKING ═════════════ */
+/* ═════════════ ③ GRIDSHOT ═════════════ */
+function gridTest() {
+  const cfg = GRID[settings.difficulty], duration = settings.duration, n = cfg.n;
+  let active = [], particles = [], hits = 0, stray = 0, hitTimes = [], perSec = [], endAt = 0, started = 0;
+  let running = false, alive = true, cancelCd = () => {}, cancelLoop = () => {};
+
+  setHeader('그리드샷', [['명중', 'g-hits', 0, ''], ['시간', 'g-time', clock(duration), ''], ['명중률', 'g-acc', '—', '%']]);
+  fitCanvas();
+
+  // 격자는 캔버스 크기에서 항상 다시 계산하므로 리사이즈·회전에도 표적 위치가 어긋나지 않는다
+  const layout = () => {
+    const cell = Math.min(view.w, view.h - 4) / n;
+    return { cell, ox: (view.w - cell * n) / 2, oy: (view.h - 4 - cell * n) / 2 };
+  };
+  const center = (L, i) => ({ x: L.ox + (i % n + .5) * L.cell, y: L.oy + (Math.floor(i / n) + .5) * L.cell });
+  const onResize = () => { fitCanvas(); if (!running) render(performance.now(), 1); };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  function spawn() {
+    let i;
+    do { i = Math.floor(Math.random() * n * n); } while (active.some(a => a.i === i));
+    active.push({ i, born: performance.now() });
+  }
+  const updateUI = () => {
+    const t = hits + stray;
+    setText('g-hits', hits); setText('g-acc', t ? Math.round(hits / t * 100) : '—');
+  };
+
+  function onDown(e) {
+    if (!running) return;
+    e.preventDefault();
+    const L = layout(), p = pointerPos(e), slop = e.pointerType === 'touch' ? 6 : 2;
+    let idx = -1, best = Infinity;
+    active.forEach((a, k) => {
+      const c = center(L, a.i), d = Math.hypot(p.x - c.x, p.y - c.y);
+      if (d <= L.cell * cfg.r + slop && d < best) { best = d; idx = k; }
+    });
+    if (idx >= 0) {
+      const a = active.splice(idx, 1)[0], c = center(L, a.i), now = performance.now();
+      hits++; hitTimes.push(now - a.born);
+      const sec = Math.min(Math.floor((now - started) / 1000), duration - 1);
+      perSec[sec] = (perSec[sec] || 0) + 1;
+      beep(660, 0.04); buzz(8);
+      for (let k = 0; k < 10; k++) {
+        const ang = k / 10 * Math.PI * 2, sp = rand(40, 160);
+        particles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, c: TARGET });
+      }
+      spawn();
+    } else {
+      stray++; beep(170, 0.07); buzz(25);
+      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#8089a0', miss: true });
+    }
+    updateUI();
+  }
+  canvas.addEventListener('pointerdown', onDown);
+
+  function render(now, fraction, dt = 0) {
+    drawBase(ACCENT, fraction);
+    const L = layout();
+    ctx.fillStyle = 'rgba(255,255,255,.06)';
+    for (let i = 0; i < n * n; i++) { const c = center(L, i); ctx.beginPath(); ctx.arc(c.x, c.y, 2.5, 0, 7); ctx.fill(); }
+    for (const a of active) {
+      const c = center(L, a.i), r = L.cell * cfg.r;
+      ctx.globalAlpha = .22; ctx.fillStyle = TARGET; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.x, c.y, r * .55, 0, 7); ctx.fill();
+      ctx.globalAlpha = .8; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1;
+      const k = r * .35;
+      ctx.beginPath(); ctx.moveTo(c.x - k, c.y); ctx.lineTo(c.x + k, c.y); ctx.moveTo(c.x, c.y - k); ctx.lineTo(c.x, c.y + k); ctx.stroke();
+    }
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.miss ? 3 : 2, 0, 7); ctx.fill();
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 3;
+    }
+    particles = particles.filter(p => p.life > 0);
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(now, dt) {
+    const remain = (endAt - now) / 1000;
+    setText('g-time', clock(Math.max(0, remain)));
+    render(now, remain / duration, dt);
+    if (remain <= 0) finish();
+  }
+
+  render(performance.now(), 1);
+  cancelCd = countdown(() => {
+    running = true; started = performance.now(); endAt = started + duration * 1000;
+    for (let k = 0; k < cfg.count; k++) spawn();
+    cancelLoop = loop(frame);
+  });
+
+  function teardown() {
+    alive = false; running = false; cancelCd(); cancelLoop();
+    canvas.removeEventListener('pointerdown', onDown);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('orientationchange', onResize);
+  }
+  function finish() {
+    if (!alive) return;
+    teardown();
+    const t = hits + stray, acc = t ? Math.round(hits / t * 100) : 0, hps = +(hits / duration).toFixed(2);
+    const key = bestKey('grid'), prev = store.get(key), isNew = hits > 0 && (prev === null || hits > prev);
+    if (isNew) store.set(key, hits);
+    const avgHit = hitTimes.length ? Math.round(hitTimes.reduce((a, b) => a + b, 0) / hitTimes.length) : 0;
+    const per = Array.from({ length: duration }, (_, i) => perSec[i] || 0);
+    showResult({
+      mode: 'grid', name: '그리드샷', score: hits, unit: '개', tier: tierOf('grid', hps), isNew,
+      barPct: Math.min(100, hps / 3.5 * 100), barL: '느림', barR: '빠름 (초당 3.5회 이상)',
+      metrics: [['명중', hits + '개', isNew], ['명중률', acc + '%'], ['헛클릭', stray + '회'],
+                ['평균 명중 시간', avgHit ? avgHit + 'ms' : '—'], ['초당 명중', hps + '/s'], ['격자', n + '×' + n]],
+      spark: { label: '초당 명중 수', vals: per, hi: per.indexOf(Math.max(...per)) }
+    });
+  }
+  return { stop: teardown };
+}
+
+/* ═════════════ ④ TRACKING ═════════════ */
 function trackingTest() {
   const cfg = TRACK[settings.difficulty], duration = settings.duration;
   const color = NEUTRAL;
