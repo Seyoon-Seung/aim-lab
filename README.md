@@ -25,6 +25,16 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 테스트는 동작하지만 설치·오프라인 기능은 비활성입니다.
 
+## 테스트
+
+Playwright(Chromium)가 설치돼 있으면 스모크 테스트를 돌릴 수 있습니다. PC·iPhone·폰 가로 화면에서 전 모드 실행, 반응 측정 완주, 매니페스트, 오프라인 재로드, 콘솔 오류와 404를 검사합니다.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## 배포 (GitHub Pages)
 
 1. 저장소 **Settings → Pages**에서 Source를 `Deploy from a branch`, 브랜치 `main` / `(root)`로 지정합니다.
@@ -35,6 +45,7 @@ python3 -m http.server 8000
 
 - `index.html` — 앱 전체(HTML/CSS/JS), 외부 의존성 없음
 - `sw.js`, `manifest.webmanifest` — 오프라인·설치
+- `tests/smoke.cjs` — 스모크 테스트
 - `icon*.png`, `apple-touch-icon.png`, `icon.svg`, `og.png` — 아이콘과 공유 이미지
 
 ## 참고

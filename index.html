@@ -144,10 +144,8 @@ footer .link-btn{font-size:.75rem;padding:0}
 .metric-l{font-size:.8125rem;color:var(--muted);margin-bottom:4px}
 .metric-v{font-family:var(--mono);font-size:1.0625rem;font-variant-numeric:tabular-nums}
 .new{font-family:var(--sans);font-size:.75rem;color:var(--accent);margin-left:8px}
-.tier-note{font-size:.75rem;color:var(--muted);margin-bottom:16px}
-.bar-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:8px}
-.bar{height:4px;background:var(--raised);border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width 800ms var(--ease)}
+.tier-note{font-size:.75rem;color:var(--muted)}
+.bar-l{display:flex;justify-content:space-between;max-width:360px;margin:0 auto 24px;font-size:.75rem;color:var(--muted)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{background:var(--raised);border:1px solid var(--line-strong);min-height:48px;padding:0 24px;border-radius:12px;font-size:.9375rem;transition:border-color 160ms var(--ease),opacity 160ms var(--ease)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
@@ -382,7 +380,7 @@ const ACCENT = cv('--accent'), TARGET = cv('--target'), NEUTRAL = cv('--neutral'
 const OPTIONS = {
   rounds:     { values: [5, 10, 20], fmt: v => v },
   duration:   { values: [15, 30, 60], fmt: v => v + 's' },
-  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => ({ easy: '쉬움', normal: '보통', hard: '어려움' })[v] },
+  difficulty: { values: ['easy', 'normal', 'hard'], fmt: v => DIFF_NAME[v] },
   sound:      { values: [false, true], fmt: v => v ? '켬' : '끔' },
   haptic:     { values: [false, true], fmt: v => v ? '켬' : '끔' }
 };
@@ -1182,9 +1180,9 @@ function showResult(d) {
     <div class="metrics">${d.metrics.map(([l, v, n]) =>
       `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">신기록</span>' : ''}</div></div>`).join('')}</div>
     ${gaugeHTML(d)}
-    <div class="bar-l" style="max-width:360px;margin:0 auto 24px"><span>${d.barL}</span><span>${d.barR}</span></div>
+    <div class="bar-l"><span>${d.barL}</span><span>${d.barR}</span></div>
     ${sparkHTML(d.spark)}
-    <p class="tier-note" style="margin-bottom:0">등급은 이 앱이 정한 참고 기준이며 공인된 통계가 아닙니다. 기기와 입력 장치에 따라 달라질 수 있습니다.</p>`;
+    <p class="tier-note">등급은 이 앱이 정한 참고 기준이며 공인된 통계가 아닙니다. 기기와 입력 장치에 따라 달라질 수 있습니다.</p>`;
   setTimeout(() => { const g = $('gauge-fill'); if (g) g.style.strokeDashoffset = 314.16 * (1 - clamp(d.barPct, 0, 100) / 100); }, 100);
   $('btn-retry').focus({ preventScroll: true });
 }
