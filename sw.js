@@ -1,6 +1,6 @@
 /* AIM LAB service worker — 오프라인 실행 지원.
    배포 시 index.html이 바뀌면 VERSION을 올리면 이전 캐시가 정리됩니다. */
-const VERSION = 'aimlab-v1.1.0';
+const VERSION = 'aimlab-v1.2.0';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

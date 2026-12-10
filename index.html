@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d14">
+<meta name="theme-color" content="#0f0f0e">
 <meta name="description" content="AIM LAB — 시각 반응 속도, 플릭 에임, 그리드샷, 트래킹 능력을 측정하는 에임 & 반응 속도 테스트">
 <title>AIM LAB — 에임 & 반응 속도 테스트</title>
 <meta name="color-scheme" content="dark">
@@ -25,11 +25,11 @@
 <style>
 :root{
   /* ink ramp */
-  --bg:#0b0d14; --deep:#07080d; --card:#11141c; --raised:#1a1e28;
-  --line:rgba(238,240,245,.08); --line-strong:rgba(238,240,245,.16);
-  --text:#eef0f5; --text2:#a3a9b8; --muted:#8089a0;
-  --accent:#f2b84b; --on-accent:#1a1305;
-  --target:#ff5a5f; --good:#4cc38a; --bad:#e5484d;
+  --bg:#0f0f0e; --deep:#080807; --card:#161614; --raised:#20201d;
+  --line:rgba(240,238,230,.08); --line-strong:rgba(240,238,230,.16);
+  --text:#f2f1ec; --text2:#a8a69d; --muted:#86847b;
+  --accent:#c8f542; --on-accent:#141a02; --neutral:#cfcdc4; --warn:#e0a43a;
+  --target:#ff5b3a; --good:#4cc38a; --bad:#e5484d;
   --ease:cubic-bezier(.22,1,.36,1);
   --sans:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -116,12 +116,12 @@ main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
 #reaction-box[data-s=go] .r-hint,#reaction-box[data-s=early] .r-hint{color:rgba(255,255,255,.7)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;min-height:32px}
 .chip{font-family:var(--mono);font-size:.75rem;font-variant-numeric:tabular-nums;padding:4px 8px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--text2)}
-.chip.best{color:var(--accent);border-color:rgba(242,184,75,.4)}
+.chip.best{color:var(--accent);border-color:rgba(200,245,66,.4)}
 
 .stage{position:relative}
 canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);
   touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-.countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,13,20,.88);border-radius:12px;
+.countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,15,14,.88);border-radius:12px;
   font-family:var(--mono);font-size:4rem;color:var(--text);pointer-events:none;transition:opacity 200ms var(--ease)}
 .countdown.off{opacity:0}
 .countdown>div{text-align:center;padding:0 24px}
@@ -138,7 +138,7 @@ footer .link-btn{font-size:.75rem;padding:0}
 .tier{text-align:right}
 .tier-name{font-size:1.25rem;font-weight:700}
 .tier-pct{font-size:.8125rem;color:var(--muted)}
-.t-bronze{color:#c98a52}.t-silver{color:#b9bcc6}.t-gold{color:#e3bf5b}.t-platinum{color:#7fd0cf}.t-diamond{color:#a9d8f2}.t-master{color:var(--accent)}
+.t-bronze{color:#c98a52}.t-silver{color:#b9b9b2}.t-gold{color:#e3bf5b}.t-platinum{color:#7fd0cf}.t-diamond{color:#8fb4ff}.t-master{color:var(--accent)}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin-bottom:24px}
 .metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
 .metric-l{font-size:.8125rem;color:var(--muted);margin-bottom:4px}
@@ -173,7 +173,7 @@ footer .link-btn{font-size:.75rem;padding:0}
 .spark i{flex:1;min-width:2px;background:var(--raised);border-radius:2px 2px 0 0;box-shadow:inset 0 0 0 1px var(--line)}
 .spark i.hi{background:var(--accent);box-shadow:none}
 .spark-l{font-size:.75rem;color:var(--muted);margin-bottom:8px}
-::selection{background:rgba(242,184,75,.28)}
+::selection{background:rgba(200,245,66,.28)}
 section:not(.hidden){animation:enter 320ms var(--ease) both}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-bottom:32px}
@@ -358,7 +358,7 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
 <footer id="footer">
   <span>기록은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</span>
   <button class="link-btn" id="btn-wipe" type="button">저장 데이터 모두 삭제</button>
-  <span>v1.1.0</span>
+  <span>v1.2.0</span>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
@@ -377,7 +377,8 @@ const store = {
 };
 
 /* ── config ── */
-const ACCENT = '#f2b84b', TARGET = '#ff5a5f', NEUTRAL = '#c9ccd6';
+const css = getComputedStyle(document.documentElement), cv = (n) => css.getPropertyValue(n).trim();
+const ACCENT = cv('--accent'), TARGET = cv('--target'), NEUTRAL = cv('--neutral'), SURFACE = cv('--card'), MUTED = cv('--muted');
 const OPTIONS = {
   rounds:     { values: [5, 10, 20], fmt: v => v },
   duration:   { values: [15, 30, 60], fmt: v => v + 's' },
@@ -642,7 +643,7 @@ function reactionTest() {
       [...$('r-chips').children].forEach((c, i) => c.classList.toggle('best', results[i] === min));
       const done = results.length >= total;
       ui(done ? 'done' : 'between', '반응 속도', ms.toFixed(1) + 'ms', done ? '' : '눌러서 계속');
-      $('r-time').style.color = ms < 200 ? 'var(--good)' : ms < 300 ? 'var(--accent)' : 'var(--bad)';
+      $('r-time').style.color = ms < 200 ? 'var(--good)' : ms < 300 ? 'var(--warn)' : 'var(--bad)';
       if (done) timer = setTimeout(finish, 900);
     } else if (state === 'between') {
       if (now < lockUntil) return;
@@ -714,14 +715,14 @@ function pointerPos(e) {
 function drawBase(color, fraction) {
   const { w, h } = view;
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#11141c'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = SURFACE; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x < w; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
   for (let y = 0; y < h; y += 40) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
   ctx.stroke();
   // 뷰파인더 모서리 표시
-  ctx.strokeStyle = 'rgba(238,240,245,.22)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(240,238,230,.22)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
   const m = 10, l = 14, b = h - 4 - m;
   ctx.beginPath();
   ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
@@ -743,7 +744,7 @@ function drawTarget(x, y, r, a, rem) {
   ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r * .44, 0, 7); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.globalAlpha = a * .9; ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, r * .09), 0, 7); ctx.fill();
   if (rem > 0) {
-    ctx.strokeStyle = 'rgba(238,240,245,.6)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.globalAlpha = a;
+    ctx.strokeStyle = 'rgba(240,238,230,.6)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.globalAlpha = a;
     ctx.beginPath(); ctx.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, rem)); ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -852,7 +853,7 @@ function flickTest() {
     } else {
       stray++;
       beep(170, 0.07); buzz(25);
-      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#8089a0', miss: true });
+      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: MUTED, miss: true });
     }
     updateUI();
   }
@@ -957,7 +958,7 @@ function gridTest() {
       spawn();
     } else {
       stray++; beep(170, 0.07); buzz(25);
-      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: '#8089a0', miss: true });
+      particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 1, c: MUTED, miss: true });
     }
     updateUI();
   }
