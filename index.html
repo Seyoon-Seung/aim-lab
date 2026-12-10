@@ -6,8 +6,22 @@
 <meta name="theme-color" content="#0b0d14">
 <meta name="description" content="AIM LAB — 시각 반응 속도, 플릭 에임, 그리드샷, 트래킹 능력을 측정하는 에임 & 반응 속도 테스트">
 <title>AIM LAB — 에임 & 반응 속도 테스트</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<meta name="color-scheme" content="dark">
+<meta name="application-name" content="AIM LAB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AIM LAB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AIM LAB — 에임 & 반응 속도 테스트">
+<meta property="og:description" content="시각 반응, 플릭 에임, 그리드샷, 트래킹. 마우스와 터치로 내 반응 속도와 에임을 측정하세요.">
+<meta property="og:image" content="og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   /* ink ramp */
@@ -92,7 +106,7 @@ main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
   width:100%;min-height:min(340px,55vh);border-radius:12px;border:1px solid var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
   padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;
-  background:var(--card);transition:background-color 120ms linear;
+  background:var(--card);
 }
 #reaction-box[data-s=go]{background:#17613a}
 #reaction-box[data-s=early]{background:#5c1d20}
@@ -110,6 +124,10 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
 .countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,13,20,.88);border-radius:12px;
   font-family:var(--mono);font-size:4rem;color:var(--text);pointer-events:none;transition:opacity 200ms var(--ease)}
 .countdown.off{opacity:0}
+.countdown>div{text-align:center;padding:0 24px}
+#cd-how{font-family:var(--sans);font-size:.9375rem;color:var(--text2);margin-top:12px;line-height:1.5;text-wrap:balance}
+footer{max-width:960px;margin:0 auto;padding:0 24px 40px;font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+footer .link-btn{font-size:.75rem;padding:0}
 
 /* result */
 .result-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;margin-bottom:16px}
@@ -126,6 +144,7 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
 .metric-l{font-size:.8125rem;color:var(--muted);margin-bottom:4px}
 .metric-v{font-family:var(--mono);font-size:1.0625rem;font-variant-numeric:tabular-nums}
 .new{font-family:var(--sans);font-size:.75rem;color:var(--accent);margin-left:8px}
+.tier-note{font-size:.75rem;color:var(--muted);margin-bottom:16px}
 .bar-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:8px}
 .bar{height:4px;background:var(--raised);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width 800ms var(--ease)}
@@ -173,13 +192,16 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
   .btn-stop kbd{display:none}
 }
 @media(max-height:480px) and (orientation:landscape){
-  header{position:static}
-  #reaction-box{min-height:200px}
+  header{position:static;height:48px}
+  main{padding-top:12px;padding-bottom:24px}
+  .test-header{margin-bottom:8px}
+  #reaction-box{min-height:160px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<noscript><p style="padding:24px;text-align:center">AIM LAB을 사용하려면 JavaScript를 켜 주세요.</p></noscript>
 <header>
   <div class="logo">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
@@ -255,15 +277,15 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
 
     <div id="view-canvas" class="hidden">
       <div class="stage">
-        <canvas id="canvas"></canvas>
-        <div class="countdown off" id="countdown">3</div>
+        <canvas id="canvas" role="img" aria-label="테스트 영역"></canvas>
+        <div class="countdown off" id="countdown"><div><div id="cd-n">3</div><p id="cd-how"></p></div></div>
       </div>
     </div>
   </section>
 
   <!-- RESULT -->
   <section id="result" class="hidden">
-    <div class="result-card" id="result-card"></div>
+    <div class="result-card" id="result-card" role="region" aria-live="polite" aria-label="테스트 결과"></div>
     <div class="actions">
       <button class="btn primary" id="btn-retry">다시 시도</button>
       <button class="btn" id="btn-copy">결과 복사</button>
@@ -271,6 +293,12 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
     </div>
   </section>
 </main>
+
+<footer id="footer">
+  <span>기록은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</span>
+  <button class="link-btn" id="btn-wipe" type="button">저장 데이터 모두 삭제</button>
+  <span>v1.0.0</span>
+</footer>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -313,6 +341,9 @@ const settings = { rounds: 10, duration: 30, difficulty: 'normal', sound: false,
     for (const k of Object.keys(OPTIONS)) if (OPTIONS[k].values.includes(saved[k])) settings[k] = saved[k];
 }
 
+// 구버전 최고 기록(설정 구분 없음)은 어떤 설정에서 세운 값인지 알 수 없어 삭제한다
+try { localStorage.removeItem('best_flick'); localStorage.removeItem('best_tracking'); } catch {}
+
 /* 최고 기록은 시간·난이도가 다르면 비교 대상이 아니므로 설정별로 따로 저장 */
 const bestKey = (m) => m === 'reaction' ? 'best_reaction'
   : `best_${m}_${settings.difficulty}_${settings.duration}`;
@@ -352,15 +383,15 @@ const TRACK = {
 
 const TIERS = {
   // [threshold, name, label, class] — ordered best → worst
-  reaction: { low: true,  list: [[165,'마스터','상위 1%','t-master'],[185,'다이아몬드','상위 5%','t-diamond'],[210,'플래티넘','상위 15%','t-platinum'],[240,'골드','상위 35%','t-gold'],[280,'실버','상위 65%','t-silver']] },
-  flick:    { low: false, list: [[3.0,'마스터','상위 1%','t-master'],[2.5,'다이아몬드','상위 5%','t-diamond'],[2.0,'플래티넘','상위 15%','t-platinum'],[1.5,'골드','상위 35%','t-gold'],[1.0,'실버','상위 65%','t-silver']] },
-  grid:     { low: false, list: [[3.0,'마스터','상위 1%','t-master'],[2.4,'다이아몬드','상위 5%','t-diamond'],[1.9,'플래티넘','상위 15%','t-platinum'],[1.4,'골드','상위 35%','t-gold'],[1.0,'실버','상위 65%','t-silver']] },
-  tracking: { low: false, list: [[85,'마스터','상위 1%','t-master'],[75,'다이아몬드','상위 5%','t-diamond'],[60,'플래티넘','상위 15%','t-platinum'],[45,'골드','상위 35%','t-gold'],[30,'실버','상위 65%','t-silver']] }
+  reaction: { low: true,  list: [[165,'마스터','최상위 구간','t-master'],[185,'다이아몬드','상위 구간','t-diamond'],[210,'플래티넘','중상 구간','t-platinum'],[240,'골드','중간 구간','t-gold'],[280,'실버','중하 구간','t-silver']] },
+  flick:    { low: false, list: [[3.0,'마스터','최상위 구간','t-master'],[2.5,'다이아몬드','상위 구간','t-diamond'],[2.0,'플래티넘','중상 구간','t-platinum'],[1.5,'골드','중간 구간','t-gold'],[1.0,'실버','중하 구간','t-silver']] },
+  grid:     { low: false, list: [[3.0,'마스터','최상위 구간','t-master'],[2.4,'다이아몬드','상위 구간','t-diamond'],[1.9,'플래티넘','중상 구간','t-platinum'],[1.4,'골드','중간 구간','t-gold'],[1.0,'실버','중하 구간','t-silver']] },
+  tracking: { low: false, list: [[85,'마스터','최상위 구간','t-master'],[75,'다이아몬드','상위 구간','t-diamond'],[60,'플래티넘','중상 구간','t-platinum'],[45,'골드','중간 구간','t-gold'],[30,'실버','중하 구간','t-silver']] }
 };
 function tierOf(mode, v) {
   const t = TIERS[mode];
   for (const [th, name, pct, cls] of t.list) if (t.low ? v <= th : v >= th) return { name, pct, cls };
-  return { name: '브론즈', pct: '하위 35%', cls: 't-bronze' };
+  return { name: '브론즈', pct: '입문 구간', cls: 't-bronze' };
 }
 
 /* ── state ── */
@@ -370,6 +401,7 @@ let session = null; // active test: { stop() }
 /* ── screens ── */
 function show(name) {
   for (const id of ['home', 'test', 'result']) $(id).classList.toggle('hidden', id !== name);
+  $('footer').classList.toggle('hidden', name !== 'home');
   window.scrollTo(0, 0);
 }
 
@@ -438,6 +470,12 @@ $('btn-start').addEventListener('click', start);
 $('btn-stop').addEventListener('click', () => stop(true));
 $('btn-retry').addEventListener('click', start);
 $('btn-home').addEventListener('click', goHome);
+$('btn-wipe').addEventListener('click', () => {
+  if (!confirm('최고 기록, 최근 기록, 설정을 모두 삭제할까요?')) return;
+  try { localStorage.clear(); } catch {}
+  Object.assign(settings, { rounds: 10, duration: 30, difficulty: 'normal', sound: false, haptic: true });
+  renderSettings(); renderBest(); renderHistory(); toast('저장 데이터를 삭제했습니다');
+});
 $('btn-clear').addEventListener('click', () => { store.set('history', []); renderHistory(); });
 $('btn-copy').addEventListener('click', copyResult);
 
@@ -457,8 +495,18 @@ function copyResult() {
 
 function goHome() { stop(false); renderBest(); renderHistory(); show('home'); }
 
+function unlockAudio() {
+  // iOS는 사용자 제스처 안에서 AudioContext를 만들고 resume()해야 이후 소리가 난다
+  if (!settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch {}
+}
+
 function start() {
   if (!mode) return;
+  unlockAudio();
   stop(false);
   show('test');
   $('view-reaction').classList.toggle('hidden', mode !== 'reaction');
@@ -511,7 +559,8 @@ function reactionTest() {
 
   function press(ev) {
     if (!alive) return;
-    const now = performance.now();
+    // 이벤트가 실제 발생한 시각(큐 지연 제외). 같은 시간축이 아니면 performance.now()로 대체
+    const ts = ev && ev.timeStamp, now = ts > 0 && Math.abs(performance.now() - ts) < 1000 ? ts : performance.now();
     if (state === 'wait') {
       clearTimeout(timer); early++;
       beep(180, 0.15); buzz([30, 40, 30]);
@@ -583,7 +632,12 @@ const view = { w: 0, h: 0 };
 function fitCanvas() {
   const w = canvas.parentElement.clientWidth;
   const portrait = window.innerHeight > window.innerWidth;
-  const h = Math.round(clamp(portrait ? w * 1.0 : w * 0.55, 260, Math.min(480, window.innerHeight * 0.7)));
+  let h = Math.round(clamp(portrait ? w * 1.0 : w * 0.55, 260, Math.min(480, window.innerHeight * 0.7)));
+  // 낮은 가로 화면(폰 가로 모드)에서는 스크롤 없이 한 화면에 들어오도록 남은 높이를 모두 사용
+  if (window.innerHeight <= 500) {
+    const top = canvas.parentElement.getBoundingClientRect().top + window.scrollY;
+    h = Math.round(clamp(window.innerHeight - top - 12, 160, 480));
+  }
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const old = { w: view.w, h: view.h };
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -612,15 +666,16 @@ function drawBase(color, fraction) {
 const clock = (s) => { s = Math.ceil(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 /* countdown → run(); returns cancel fn */
-function countdown(run) {
+function countdown(run, how) {
   const el = $('countdown');
   let n = 3, id = 0;
-  el.textContent = n; el.classList.remove('off');
+  $('cd-n').textContent = n; $('cd-how').textContent = how || ''; el.classList.remove('off');
+  beep(440, 0.05);
   id = setInterval(() => {
     n--;
-    if (n <= 0) { clearInterval(id); el.classList.add('off'); run(); }
-    else el.textContent = n;
-  }, 800);
+    if (n <= 0) { clearInterval(id); el.classList.add('off'); beep(880, 0.08); run(); }
+    else { $('cd-n').textContent = n; beep(440, 0.05); }
+  }, 900);
   return () => { clearInterval(id); el.classList.add('off'); };
 }
 
@@ -730,7 +785,7 @@ function flickTest() {
     running = true; endAt = performance.now() + duration * 1000;
     targets = [];
     cancelLoop = loop(frame);
-  });
+  }, '나타나는 표적을 가능한 한 빠르고 정확하게 누르세요. 놓치거나 빗맞히면 명중률이 떨어집니다.');
 
   function teardown() {
     alive = false; running = false; cancelCd(); cancelLoop();
@@ -846,7 +901,7 @@ function gridTest() {
     running = true; started = performance.now(); endAt = started + duration * 1000;
     for (let k = 0; k < cfg.count; k++) spawn();
     cancelLoop = loop(frame);
-  });
+  }, '켜진 표적을 하나씩 맞히면 빈 칸에 새 표적이 나타납니다. 쉬지 않고 이어서 누르세요.');
 
   function teardown() {
     alive = false; running = false; cancelCd(); cancelLoop();
@@ -958,7 +1013,7 @@ function trackingTest() {
     }
   }
 
-  cancelCd = countdown(() => { running = true; started = performance.now(); endAt = started + duration * 1000; cancelLoop = loop(frame); });
+  cancelCd = countdown(() => { running = true; started = performance.now(); endAt = started + duration * 1000; cancelLoop = loop(frame); }, '움직이는 원 위에 커서(터치 시 손가락)를 올려 두세요. 원 안에 머문 시간이 점수가 됩니다.');
 
   function teardown() {
     alive = false; running = false; cancelCd(); cancelLoop();
@@ -1014,6 +1069,7 @@ function showResult(d) {
     <div class="metrics">${d.metrics.map(([l, v, n]) =>
       `<div class="metric"><div class="metric-l">${l}</div><div class="metric-v">${v}${n ? '<span class="new">신기록</span>' : ''}</div></div>`).join('')}</div>
     ${sparkHTML(d.spark)}
+    <p class="tier-note">등급은 이 앱이 정한 참고 기준이며 공인된 통계가 아닙니다. 기기와 입력 장치에 따라 달라질 수 있습니다.</p>
     <div class="bar-l"><span>${d.barL}</span><span>${d.barR}</span></div>
     <div class="bar"><i id="bar-fill"></i></div>`;
   setTimeout(() => { const b = $('bar-fill'); if (b) b.style.width = d.barPct + '%'; }, 100);
@@ -1030,6 +1086,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 renderBest(); renderHistory();
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 })();
 </script>
 </body>
