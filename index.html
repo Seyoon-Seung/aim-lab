@@ -27,7 +27,7 @@
   /* ink ramp */
   --bg:#0f0f0e; --deep:#080807; --card:#161614; --raised:#20201d;
   --line:rgba(240,238,230,.08); --line-strong:rgba(240,238,230,.16);
-  --text:#f2f1ec; --text2:#a8a69d; --muted:#86847b;
+  --text:#f2f1ec; --text2:#a8a69d; --muted:#918f86;
   --accent:#c8f542; --on-accent:#141a02; --neutral:#cfcdc4; --warn:#e0a43a;
   --target:#ff5b3a; --good:#4cc38a; --bad:#e5484d;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -35,27 +35,31 @@
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
 body{
-  background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;
+  background:var(--bg);color:var(--text);font-family:var(--sans);font-size:1rem;line-height:1.6;
   min-height:100vh;min-height:100dvh;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,#reaction-box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 h1,h2{text-wrap:balance}
 
 header{
-  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
-  height:60px;padding:0 24px;background:var(--deep);border-bottom:1px solid var(--line);
+  --hh:60px;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  height:calc(var(--hh) + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px));
+  background:var(--deep);border-bottom:1px solid var(--line);
 }
 .logo{display:flex;align-items:center;gap:8px;font-size:1.0625rem;font-weight:600;letter-spacing:0}
 .logo svg{color:var(--accent)}
 .logo span{color:var(--muted);font-weight:400}
-.tagline{font-size:.8125rem;color:var(--muted)}
+.tagline{font-size:.875rem;color:var(--muted)}
 
-main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+main{max-width:960px;margin:0 auto;padding:40px max(24px,env(safe-area-inset-right,0px)) 80px max(24px,env(safe-area-inset-left,0px))}
 .hidden{display:none!important}
 .page-title{font-size:1.75rem;line-height:1.2;font-weight:500;margin-bottom:8px}
 .page-sub{color:var(--text2);margin-bottom:32px}
@@ -68,21 +72,25 @@ main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
   padding:20px;transition:background-color 160ms var(--ease),border-color 160ms var(--ease);user-select:none;-webkit-user-select:none;
 }
 @media(hover:hover){.mode-card:hover{background:var(--raised)}}
-.mode-card.active{background:var(--raised);border-color:var(--line-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.mode-card:active{background:var(--raised)}
+.mode-card.active{background:var(--raised);border-color:var(--muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .mode-card.active .mode-icon{color:var(--accent)}
 .mode-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--text2);margin-bottom:16px;transition:color 160ms var(--ease)}
 .mode-name{font-size:1rem;font-weight:500;margin-bottom:4px}
-.mode-desc{font-size:.8125rem;line-height:1.5;color:var(--text2)}
-.mode-best{margin-top:auto;padding-top:16px;font-size:.8125rem;color:var(--muted)}
+.mode-desc{font-size:.875rem;line-height:1.5;color:var(--text2)}
+.mode-best{margin-top:auto;padding-top:16px;font-size:.875rem;color:var(--muted)}
 .mode-best b{font-family:var(--mono);font-weight:400;color:var(--text);font-variant-numeric:tabular-nums;margin-left:4px}
+.mode-best b.none{font-family:var(--sans);color:var(--muted)}
 
 /* settings */
 .settings{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
-.seg-group{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 16px;min-height:48px}
-.seg-label{font-size:.8125rem;color:var(--muted)}
+.seg-group{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 16px;min-height:52px}
+.seg-label{font-size:.875rem;color:var(--muted)}
 .seg{display:flex;gap:4px}
-.seg button{font-family:var(--mono);font-size:.8125rem;min-height:40px;min-width:44px;padding:0 12px;border-radius:8px;color:var(--text2);transition:background-color 160ms var(--ease),color 160ms var(--ease)}
-.seg button[aria-pressed=true]{background:var(--raised);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.seg button{font-family:var(--mono);font-size:.875rem;min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;color:var(--text2);transition:background-color 160ms var(--ease),color 160ms var(--ease)}
+.seg button:active{background:var(--raised)}
+/* 선택 상태는 3:1 이상 대비가 나는 반전 필 — 은은한 배경 차이만으로는 구분이 안 된다 */
+.seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .btn-start{
   background:var(--accent);color:var(--on-accent);font-weight:600;font-size:.9375rem;
   min-height:48px;padding:0 32px;border-radius:12px;margin-left:auto;
@@ -90,20 +98,21 @@ main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
 }
 @media(hover:hover){.btn-start:hover{opacity:.92}}
 .btn-start:active{transform:scale(.98)}
-.hint{font-size:.8125rem;color:var(--muted)}
+.hint{font-size:.875rem;color:var(--muted)}
 
 /* test */
 .test-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;margin-bottom:16px}
 .test-title{font-size:1rem;font-weight:500}
 .test-stats{display:flex;gap:4px 20px;flex-wrap:wrap;flex:1}
-.stat{font-size:.8125rem;color:var(--muted)}
+.stat{font-size:.875rem;color:var(--muted)}
 .stat b{font-family:var(--mono);font-weight:400;color:var(--text);font-variant-numeric:tabular-nums;margin:0 2px 0 4px}
-.btn-stop{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);color:var(--text2);min-height:40px;padding:0 16px;border-radius:8px;font-size:.8125rem;transition:color 160ms var(--ease),border-color 160ms var(--ease)}
-.btn-stop kbd{font-family:var(--mono);font-size:.6875rem;color:var(--muted);border:1px solid var(--line-strong);border-radius:4px;padding:0 4px}
+.btn-stop{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);color:var(--text2);min-height:44px;padding:0 16px;border-radius:8px;font-size:.875rem;transition:color 160ms var(--ease),border-color 160ms var(--ease)}
+.btn-stop kbd{font-family:var(--mono);font-size:.75rem;color:var(--muted);border:1px solid var(--line-strong);border-radius:4px;padding:0 4px}
 @media(hover:hover){.btn-stop:hover{color:var(--text);border-color:var(--text2)}}
+.btn-stop:active{color:var(--text);border-color:var(--text2)}
 
 #reaction-box{
-  width:100%;min-height:min(340px,55vh);border-radius:12px;border:1px solid var(--line);
+  width:100%;min-height:min(340px,55vh);min-height:min(340px,55svh);border-radius:12px;border:1px solid var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
   padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;
   background:var(--card);
@@ -112,10 +121,10 @@ main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
 #reaction-box[data-s=early]{background:#5c1d20}
 .r-label{font-size:1.125rem;font-weight:500}
 .r-time{font-family:var(--mono);font-size:clamp(2.5rem,10vw,4rem);font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.r-hint{font-size:.875rem;color:var(--text2)}
-#reaction-box[data-s=go] .r-hint,#reaction-box[data-s=early] .r-hint{color:rgba(255,255,255,.7)}
+.r-hint{font-size:.9375rem;color:var(--text2)}
+#reaction-box[data-s=go] .r-hint,#reaction-box[data-s=early] .r-hint{color:rgba(255,255,255,.85)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;min-height:32px}
-.chip{font-family:var(--mono);font-size:.75rem;font-variant-numeric:tabular-nums;padding:4px 8px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--text2)}
+.chip{font-family:var(--mono);font-size:.8125rem;font-variant-numeric:tabular-nums;padding:4px 8px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--text2)}
 .chip.best{color:var(--accent);border-color:rgba(200,245,66,.4)}
 
 .stage{position:relative}
@@ -126,41 +135,47 @@ canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--line);
 .countdown.off{opacity:0}
 .countdown>div{text-align:center;padding:0 24px}
 #cd-how{font-family:var(--sans);font-size:.9375rem;color:var(--text2);margin-top:12px;line-height:1.5;text-wrap:balance}
-footer{max-width:960px;margin:0 auto;padding:0 24px 40px;font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
-footer .link-btn{font-size:.75rem;padding:0}
+footer{max-width:960px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) 40px max(24px,env(safe-area-inset-left,0px));font-size:.8125rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+footer .link-btn{font-size:.8125rem;padding:0 8px;margin:0 -8px}
 
 /* result */
 .result-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;margin-bottom:16px}
 .result-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:32px}
-.result-mode{font-size:.875rem;color:var(--text2);margin-bottom:8px}
+.result-mode{font-size:.9375rem;font-weight:400;color:var(--text2);margin-bottom:8px}
 .result-score{font-family:var(--mono);font-size:clamp(2.5rem,10vw,3.5rem);line-height:1;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .result-score small{font-family:var(--sans);font-size:1rem;color:var(--muted);margin-left:8px;letter-spacing:0}
 .tier{text-align:right}
 .tier-name{font-size:1.25rem;font-weight:700}
-.tier-pct{font-size:.8125rem;color:var(--muted)}
+.tier-pct{font-size:.875rem;color:var(--muted)}
 .t-bronze{color:#c98a52}.t-silver{color:#b9b9b2}.t-gold{color:#e3bf5b}.t-platinum{color:#7fd0cf}.t-diamond{color:#8fb4ff}.t-master{color:var(--accent)}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin-bottom:24px}
 .metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
-.metric-l{font-size:.8125rem;color:var(--muted);margin-bottom:4px}
+.metric-l{font-size:.875rem;color:var(--muted);margin-bottom:4px}
 .metric-v{font-family:var(--mono);font-size:1.0625rem;font-variant-numeric:tabular-nums}
-.new{font-family:var(--sans);font-size:.75rem;color:var(--accent);margin-left:8px}
-.tier-note{font-size:.75rem;color:var(--muted)}
-.bar-l{display:flex;justify-content:space-between;max-width:360px;margin:0 auto 24px;font-size:.75rem;color:var(--muted)}
+.new{font-family:var(--sans);font-size:.8125rem;color:var(--accent);margin-left:8px}
+.tier-note{font-size:.8125rem;color:var(--muted)}
+.bar-l{display:flex;justify-content:space-between;max-width:360px;margin:0 auto 24px;font-size:.8125rem;color:var(--muted)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{background:var(--raised);border:1px solid var(--line-strong);min-height:48px;padding:0 24px;border-radius:12px;font-size:.9375rem;transition:border-color 160ms var(--ease),opacity 160ms var(--ease)}
+.btn{background:var(--raised);border:1px solid var(--line-strong);min-height:48px;padding:0 24px;border-radius:12px;font-size:.9375rem;transition:border-color 160ms var(--ease),opacity 160ms var(--ease),transform 120ms var(--ease)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 @media(hover:hover){.btn:hover{border-color:var(--text2)}.btn.primary:hover{opacity:.92}}
+.btn:active{transform:scale(.98)}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,96px);
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);
+  width:max-content;max-width:min(calc(100vw - 32px),440px);display:flex;align-items:center;gap:16px;
   background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:12px 20px;
-  font-size:.875rem;z-index:99;transition:transform 300ms var(--ease);white-space:nowrap}
-.toast.show{transform:translate(-50%,0)}
+  font-size:.9375rem;line-height:1.5;z-index:99;opacity:0;visibility:hidden;
+  transition:transform 300ms var(--ease),opacity 200ms var(--ease),visibility 0s linear 300ms}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}
+.toast button{color:var(--accent);font-weight:600;min-height:44px;padding:0 8px;margin:-12px -12px -12px 0;border-radius:6px;white-space:nowrap}
 
-.sub-title{font-size:.8125rem;color:var(--muted);margin:32px 0 12px;display:flex;align-items:center;justify-content:space-between}
-.link-btn{font-size:.8125rem;color:var(--text2);min-height:32px;padding:0 8px;border-radius:6px}
+.sub-title{font-size:.875rem;color:var(--muted);margin:32px 0 12px;display:flex;align-items:center;justify-content:space-between}
+.link-btn{font-size:.875rem;color:var(--text2);min-height:44px;padding:0 8px;border-radius:6px}
+.sub-title .link-btn{margin:-8px -8px -8px 0}
+.link-btn:active{color:var(--text)}
 @media(hover:hover){.link-btn:hover{color:var(--text)}}
 .history{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.history li{display:flex;align-items:baseline;gap:12px;padding:12px 16px;font-size:.8125rem;color:var(--text2)}
+.history li{display:flex;align-items:baseline;gap:12px;padding:12px 16px;font-size:.875rem;color:var(--text2)}
 .history li+li{border-top:1px solid var(--line)}
 .history .h-mode{color:var(--text);min-width:72px}
 .history .h-cfg{flex:1;color:var(--muted)}
@@ -170,7 +185,7 @@ footer .link-btn{font-size:.75rem;padding:0}
 .spark{display:flex;align-items:flex-end;gap:2px;height:56px}
 .spark i{flex:1;min-width:2px;background:var(--raised);border-radius:2px 2px 0 0;box-shadow:inset 0 0 0 1px var(--line)}
 .spark i.hi{background:var(--accent);box-shadow:none}
-.spark-l{font-size:.75rem;color:var(--muted);margin-bottom:8px}
+.spark-l{font-size:.8125rem;color:var(--muted);margin-bottom:8px}
 ::selection{background:rgba(200,245,66,.28)}
 section:not(.hidden){animation:enter 320ms var(--ease) both}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -211,16 +226,16 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
 @keyframes cdarc{from{stroke-dashoffset:339.3}to{stroke-dashoffset:0}}
 .gauge{display:block;width:100%;max-width:360px;margin:0 auto 4px;overflow:visible}
 .gauge .t{fill:none;stroke:var(--raised);stroke-width:8;stroke-linecap:round}
-.gauge .p{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 900ms var(--ease)}
+.gauge .p{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 600ms var(--ease)}
 .gauge .k{stroke:var(--text2);stroke-width:1;opacity:.6}
-.gauge text{font-family:var(--mono);font-size:9px;fill:var(--muted)}
+.gauge text{font-family:var(--mono);font-size:12px;fill:var(--text2)}
 @media(max-width:640px){
   .hero{gap:16px}.hero-art{width:88px;height:88px}
   .history li{flex-wrap:wrap;gap:4px 12px}
   .history .h-cfg{flex:1 1 100%;order:3}
-  header{padding:0 16px}
+  header{padding-right:max(16px,env(safe-area-inset-right,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}
   .tagline{display:none}
-  main{padding:24px 16px 64px}
+  main{padding:24px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
   .page-title{font-size:1.5rem}
   .page-sub{margin-bottom:24px}
   .mode-grid{grid-template-columns:1fr;gap:8px}
@@ -234,12 +249,14 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
   .btn-stop kbd{display:none}
 }
 @media(max-height:480px) and (orientation:landscape){
-  header{position:static;height:48px}
+  header{position:static;--hh:48px}
   main{padding-top:12px;padding-bottom:24px}
   .test-header{margin-bottom:8px}
   #reaction-box{min-height:160px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-contrast:more){:root{--line:rgba(240,238,230,.32);--line-strong:rgba(240,238,230,.6);--muted:#b9b7ae;--text2:#d4d2c9}}
+@media(forced-colors:active){.mode-card.active,.seg button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}.gauge .p,.cd-ring .a{stroke:Highlight}}
 </style>
 </head>
 <body>
@@ -257,7 +274,7 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
   <section id="home">
     <div class="hero">
       <div>
-        <h1 class="page-title">테스트 선택</h1>
+        <h1 class="page-title" id="home-title" tabindex="-1">테스트 선택</h1>
         <p class="page-sub">반응 속도, 클릭 정확도, 연속 타격, 추적 능력을 마우스와 터치로 측정합니다.</p>
       </div>
       <svg class="hero-art" viewBox="-110 -110 220 220" aria-hidden="true">
@@ -269,28 +286,28 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
       </svg>
     </div>
     <div class="mode-grid">
-      <button class="mode-card" data-mode="reaction">
+      <button class="mode-card" data-mode="reaction" aria-pressed="false">
         <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="l" d="M4 44h152"/><path class="m" d="M4 40v8M44 41v6M84 41v6M124 41v6M156 40v8"/><path class="a" d="M30 22h74M30 17v10M104 17v10"/><path class="m" d="M30 22V44M104 22V44" stroke-dasharray="2 3"/><circle class="af" cx="104" cy="44" r="3"/></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
         <div class="mode-name">시각 반응</div>
         <div class="mode-desc">색이 바뀌는 순간 최대한 빠르게 누르기</div>
         <div class="mode-best">최고 기록<b id="best-reaction">—</b></div>
       </button>
-      <button class="mode-card" data-mode="flick">
+      <button class="mode-card" data-mode="flick" aria-pressed="false">
         <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><circle class="l" cx="28" cy="36" r="18"/><circle class="l" cx="28" cy="36" r="10"/><circle class="d" cx="28" cy="36" r="2"/><circle class="m" cx="86" cy="20" r="9"/><circle class="d" cx="86" cy="20" r="2"/><circle class="a" cx="128" cy="40" r="14"/><circle class="a" cx="128" cy="40" r="7"/><circle class="af" cx="128" cy="40" r="2.5"/></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div>
         <div class="mode-name">플릭 에임</div>
         <div class="mode-desc">무작위로 나타나는 표적을 빠르고 정확하게 맞히기</div>
         <div class="mode-best">최고 기록<b id="best-flick">—</b></div>
       </button>
-      <button class="mode-card" data-mode="grid">
+      <button class="mode-card" data-mode="grid" aria-pressed="false">
         <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g class="d"><circle cx="12" cy="12" r="2"/><circle cx="44" cy="12" r="2"/><circle cx="108" cy="12" r="2"/><circle cx="140" cy="12" r="2"/><circle cx="12" cy="32" r="2"/><circle cx="76" cy="32" r="2"/><circle cx="108" cy="32" r="2"/><circle cx="44" cy="52" r="2"/><circle cx="76" cy="52" r="2"/><circle cx="140" cy="52" r="2"/></g><g class="a"><circle cx="76" cy="12" r="6"/><circle cx="44" cy="32" r="6"/><circle cx="140" cy="32" r="6"/><circle cx="12" cy="52" r="6"/><circle cx="108" cy="52" r="6"/></g><g class="af"><circle cx="76" cy="12" r="2"/><circle cx="44" cy="32" r="2"/><circle cx="140" cy="32" r="2"/><circle cx="12" cy="52" r="2"/><circle cx="108" cy="52" r="2"/></g></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
         <div class="mode-name">그리드샷</div>
         <div class="mode-desc">격자 위에 켜진 표적을 연속으로 빠르게 맞히기</div>
         <div class="mode-best">최고 기록<b id="best-grid">—</b></div>
       </button>
-      <button class="mode-card" data-mode="tracking">
+      <button class="mode-card" data-mode="tracking" aria-pressed="false">
         <svg class="mode-art" viewBox="0 0 160 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="m" d="M4 50C28 6 52 6 74 34S124 62 154 14" stroke-dasharray="2 4"/><path class="a" d="M74 34S86 49 99 53"/><circle class="a" cx="74" cy="34" r="11"/><circle class="af" cx="74" cy="34" r="2.5"/></svg>
         <div class="mode-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1"/></svg></div>
         <div class="mode-name">트래킹</div>
@@ -300,11 +317,11 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
     </div>
 
     <div id="settings" class="settings hidden">
-      <div class="seg-group" data-opt="rounds"><span class="seg-label">라운드</span><div class="seg"></div></div>
-      <div class="seg-group" data-opt="duration"><span class="seg-label">시간</span><div class="seg"></div></div>
-      <div class="seg-group" data-opt="difficulty"><span class="seg-label">난이도</span><div class="seg"></div></div>
-      <div class="seg-group" data-opt="sound"><span class="seg-label">효과음</span><div class="seg"></div></div>
-      <div class="seg-group" data-opt="haptic"><span class="seg-label">진동</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="rounds" role="group" aria-labelledby="lbl-rounds"><span class="seg-label" id="lbl-rounds">라운드</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="duration" role="group" aria-labelledby="lbl-duration"><span class="seg-label" id="lbl-duration">시간</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="difficulty" role="group" aria-labelledby="lbl-difficulty"><span class="seg-label" id="lbl-difficulty">난이도</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="sound" role="group" aria-labelledby="lbl-sound"><span class="seg-label" id="lbl-sound">효과음</span><div class="seg"></div></div>
+      <div class="seg-group" data-opt="haptic" role="group" aria-labelledby="lbl-haptic"><span class="seg-label" id="lbl-haptic">진동</span><div class="seg"></div></div>
       <button class="btn-start" id="btn-start">시작</button>
     </div>
     <p class="hint" id="home-hint">위에서 테스트를 하나 고르세요.</p>
@@ -318,7 +335,7 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
   <!-- TEST -->
   <section id="test" class="hidden">
     <div class="test-header">
-      <h2 class="test-title" id="test-title"></h2>
+      <h1 class="test-title" id="test-title" tabindex="-1"></h1>
       <div class="test-stats" id="test-stats"></div>
       <button class="btn-stop" id="btn-stop">중단 <kbd>Esc</kbd></button>
     </div>
@@ -336,7 +353,7 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
 
     <div id="view-canvas" class="hidden">
       <div class="stage">
-        <canvas id="canvas" role="img" aria-label="테스트 영역"></canvas>
+        <canvas id="canvas" role="img" aria-label="에임 테스트 영역 — 마우스나 터치로만 진행할 수 있습니다"></canvas>
         <div class="countdown off" id="countdown"><div><div class="cd-ring" id="cd-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="54"/><circle class="a" cx="60" cy="60" r="54"/></svg><div id="cd-n">3</div></div><p id="cd-how"></p></div></div>
       </div>
     </div>
@@ -356,10 +373,11 @@ section:not(.hidden){animation:enter 320ms var(--ease) both}
 <footer id="footer">
   <span>기록은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</span>
   <button class="link-btn" id="btn-wipe" type="button">저장 데이터 모두 삭제</button>
-  <span>v1.2.0</span>
+  <span>v1.3.0</span>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="sr" id="sr" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -371,7 +389,8 @@ const rand = (a, b) => a + Math.random() * (b - a);
 /* ── storage ── */
 const store = {
   get(k, d = null) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  failed: false,
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { store.failed = true; } }
 };
 
 /* ── config ── */
@@ -463,21 +482,33 @@ function show(name) {
   for (const id of ['home', 'test', 'result']) $(id).classList.toggle('hidden', id !== name);
   $('footer').classList.toggle('hidden', name !== 'home');
   window.scrollTo(0, 0);
+  // 화면이 바뀌면 포커스가 사라진 버튼에 남지 않도록 새 화면의 제목(또는 조작 영역)으로 옮긴다
+  const target = name === 'home' ? (document.querySelector('.mode-card.active') || $('home-title'))
+    : name === 'test' ? (mode === 'reaction' ? $('reaction-box') : $('test-title')) : null;
+  if (target) target.focus({ preventScroll: true });
 }
 
 let toastT;
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+function toast(msg, action) {
+  const t = $('toast'); t.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = action.label;
+    b.onclick = () => { clearTimeout(toastT); t.classList.remove('show'); action.fn(); };
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? 7000 : 4000);
 }
 
 /* ── home ── */
 function renderBest() {
   const r = store.get(bestKey('reaction')), f = store.get(bestKey('flick')), t = store.get(bestKey('tracking')), g = store.get(bestKey('grid'));
-  $('best-reaction').textContent = r !== null ? r.toFixed(1) + 'ms' : '—';
-  $('best-flick').textContent    = f !== null ? f + '개' : '—';
-  $('best-grid').textContent     = g !== null ? g + '개' : '—';
-  $('best-tracking').textContent = t !== null ? t + '%' : '—';
+  $('best-reaction').textContent = r !== null ? r.toFixed(1) + 'ms' : '없음';
+  $('best-flick').textContent    = f !== null ? f + '개' : '없음';
+  $('best-grid').textContent     = g !== null ? g + '개' : '없음';
+  $('best-tracking').textContent = t !== null ? t + '%' : '없음';
+  for (const id of ['reaction', 'flick', 'grid', 'tracking']) { const e = $('best-' + id); e.classList.toggle('none', e.textContent === '없음'); }
 }
 
 function pushHistory(rec) {
@@ -519,7 +550,7 @@ function renderSettings() {
 
 function selectMode(m) {
   mode = m;
-  document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('active', c.dataset.mode === m));
+  document.querySelectorAll('.mode-card').forEach(c => { const on = c.dataset.mode === m; c.classList.toggle('active', on); c.setAttribute('aria-pressed', String(on)); });
   $('settings').classList.remove('hidden');
   $('home-hint').classList.add('hidden');
   renderSettings(); renderBest();
@@ -536,7 +567,11 @@ $('btn-wipe').addEventListener('click', () => {
   Object.assign(settings, { rounds: 10, duration: 30, difficulty: 'normal', sound: false, haptic: true });
   renderSettings(); renderBest(); renderHistory(); toast('저장 데이터를 삭제했습니다');
 });
-$('btn-clear').addEventListener('click', () => { store.set('history', []); renderHistory(); });
+$('btn-clear').addEventListener('click', () => {
+  const prev = store.get('history', []);
+  store.set('history', []); renderHistory();
+  toast('최근 기록을 지웠습니다', { label: '실행 취소', fn() { store.set('history', prev); renderHistory(); } });
+});
 $('btn-copy').addEventListener('click', copyResult);
 
 let lastShare = '';
@@ -568,9 +603,9 @@ function start() {
   if (!mode) return;
   unlockAudio();
   stop(false);
-  show('test');
   $('view-reaction').classList.toggle('hidden', mode !== 'reaction');
   $('view-canvas').classList.toggle('hidden', mode === 'reaction');
+  show('test');
   session = ({ reaction: reactionTest, flick: flickTest, grid: gridTest, tracking: trackingTest })[mode]();
 }
 
@@ -650,7 +685,7 @@ function reactionTest() {
   }
 
   const onDown = (e) => { if (e.button > 0) return; e.preventDefault(); press(e); };
-  const onKey = (e) => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); press(e); } };
+  const onKey = (e) => { if (!e.repeat && (e.code === 'Space' || (e.code === 'Enter' && e.target === box))) { e.preventDefault(); press(e); } };
   box.addEventListener('pointerdown', onDown);
   document.addEventListener('keydown', onKey);
 
@@ -752,8 +787,9 @@ function drawTarget(x, y, r, a, rem) {
 function drawParticles(list, dt) {
   for (const p of list) {
     ctx.globalAlpha = Math.max(0, p.life);
+    if (RM.matches && !p.ring && !p.miss) { p.life = 0; continue; }
     if (p.ring) {
-      const k = 1 - p.life;
+      const k = RM.matches ? 0 : 1 - p.life;
       ctx.strokeStyle = ACCENT; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + k * .9), 0, 7); ctx.stroke();
       p.life -= dt * 3.5;
@@ -769,6 +805,7 @@ function drawParticles(list, dt) {
   ctx.globalAlpha = 1;
   return list.filter(p => p.life > 0);
 }
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clock = (s) => { s = Math.ceil(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 /* countdown → run(); returns cancel fn */
@@ -778,6 +815,8 @@ function countdown(run, how) {
   const ring = $('cd-ring');
   const sweep = () => { ring.classList.remove('run'); void ring.offsetWidth; ring.classList.add('run'); };
   $('cd-n').textContent = n; $('cd-how').textContent = how || ''; el.classList.remove('off');
+  $('sr').textContent = '';
+  setTimeout(() => { $('sr').textContent = '곧 시작합니다. ' + (how || ''); }, 50);
   sweep(); beep(440, 0.05);
   id = setInterval(() => {
     n--;
@@ -1142,8 +1181,8 @@ function trackingTest() {
 function sparkHTML(sp) {
   if (!sp || !sp.vals.length) return '';
   const max = sp.pct ? 100 : Math.max(...sp.vals);
-  return `<div class="spark-wrap"><div class="spark-l">${sp.label}</div><div class="spark">${sp.vals.map((v, i) =>
-    `<i class="${i === sp.hi ? 'hi' : ''}" style="height:${Math.max(4, Math.round(v / max * 100))}%" title="${v.toFixed(sp.pct ? 0 : 1)}"></i>`).join('')}</div></div>`;
+  return `<div class="spark-wrap"><div class="spark-l">${sp.label}</div><div class="spark" role="img" aria-label="${sp.label}: ${sp.vals.map(v => v.toFixed(sp.pct ? 0 : 1)).join(', ')}">${sp.vals.map((v, i) =>
+    `<i class="${i === sp.hi ? 'hi' : ''}" style="height:${Math.max(4, Math.round(v / max * 100))}%"></i>`).join('')}</div></div>`;
 }
 
 /* 등급 경계를 눈금으로 표시하는 반원 게이지 */
@@ -1157,7 +1196,7 @@ function gaugeHTML(d) {
     <path class="t" d="M20 120A100 100 0 0 1 220 120"/>
     <path class="p" id="gauge-fill" d="M20 120A100 100 0 0 1 220 120"/>
     ${ticks}
-    <text x="120" y="118" text-anchor="middle" style="font-size:11px;fill:var(--text2)">등급 경계</text>
+    <text x="120" y="118" text-anchor="middle">등급 경계</text>
   </svg>`;
 }
 
@@ -1168,11 +1207,12 @@ function showResult(d) {
   pushHistory({ m: d.mode, s: d.score + d.unit, c: cfg, t: Date.now() });
   lastShare = `AIM LAB · ${d.name} (${cfg})\n${d.score}${d.unit} — ${d.tier.name}, ${d.tier.pct}` + (d.isNew ? ' · 신기록' : '');
   beep(d.isNew ? 880 : 520, 0.12); buzz(d.isNew ? [40, 60, 40] : 30);
-  if (d.isNew) toast('신기록을 달성했습니다');
+  if (store.failed) toast('이 브라우저에서는 기록을 저장할 수 없습니다. 사생활 보호 모드인지 확인해 주세요.');
+  else if (d.isNew) toast('신기록을 달성했습니다');
   $('result-card').innerHTML = `
     <div class="result-head">
       <div>
-        <div class="result-mode">${d.name}</div>
+        <h1 class="result-mode" tabindex="-1">${d.name} 결과</h1>
         <div class="result-score">${d.score}<small>${d.unit}</small></div>
       </div>
       <div class="tier"><div class="tier-name ${d.tier.cls}">${d.tier.name}</div><div class="tier-pct">${d.tier.pct}</div></div>
